@@ -1,10 +1,10 @@
 {
   "status": "pass",
-  "builtDirectory": "/home/Codex-Robot/mossygr.github.io/dist",
-  "documents": 32,
-  "languagePairs": 16,
-  "htmlFiles": 114,
-  "checkedLocalLinks": 8410,
+  "builtDirectory": "/home/pi/projects/mossygr.github.io/dist",
+  "documents": 34,
+  "languagePairs": 17,
+  "htmlFiles": 124,
+  "checkedLocalLinks": 9430,
   "preservedFiles": 36,
   "errors": []
 }
