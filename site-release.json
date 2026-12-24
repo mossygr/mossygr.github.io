@@ -1,7 +1,7 @@
 {
   "technology": "Astro",
   "theme": "Minimal Amber Terminal",
-  "source_commit": "47aa322ca1761f71b2b8ab7e2784431ef334b6b0",
-  "previous_deployment_commit": "93013c0e4174cab5d659eac3bc1da53ba4e724ac",
-  "published_date": "2026-10-25"
+  "source_commit": "2f395456a37a42eac8b6ec4038410e8a910b89bb",
+  "previous_deployment_commit": "499ac506258bf468cfc211a7152f2f45ba21d984",
+  "published_date": "2026-12-24"
 }

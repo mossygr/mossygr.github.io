@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="el" data-theme="dark" data-page="article"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MagentaTV στο Kodi: οδηγός βήμα βήμα για κάθε συσκευή · m0ss1</title><meta name="description" content="Πώς βάζουμε το ανεπίσημο πρόσθετο MagentaTV GR σε Windows, Android TV, macOS, Linux, LibreELEC ή Raspberry Pi, συνδεόμαστε με QR και βλέπουμε κανάλια, replay και ταινίες."><meta name="color-scheme" content="light dark"><link rel="canonical" href="https://mossygr.github.io/posts/magentatv-kodi/"><link rel="alternate" hreflang="el" href="https://mossygr.github.io/posts/magentatv-kodi/"><link rel="alternate" hreflang="en" href="https://mossygr.github.io/en/posts/magentatv-kodi/"><link rel="alternate" hreflang="x-default" href="https://mossygr.github.io/posts/magentatv-kodi/"><meta property="og:type" content="article"><meta property="og:title" content="MagentaTV στο Kodi: οδηγός βήμα βήμα για κάθε συσκευή"><meta property="og:description" content="Πώς βάζουμε το ανεπίσημο πρόσθετο MagentaTV GR σε Windows, Android TV, macOS, Linux, LibreELEC ή Raspberry Pi, συνδεόμαστε με QR και βλέπουμε κανάλια, replay και ταινίες."><meta property="og:url" content="https://mossygr.github.io/posts/magentatv-kodi/"><meta property="og:site_name" content="m0ss1"><meta property="og:locale" content="el_GR"><meta property="og:image" content="https://mossygr.github.io/assets/img/magentatv-kodi/cover-1200.webp"><link rel="icon" href="/assets/img/favicons/m0ss1.svg" type="image/svg+xml"><script>
+const root=document.documentElement;
+root.dataset.theme='dark';
+try{const t=localStorage.getItem('m0ss1-amber-theme');if(t==='light'||t==='dark')root.dataset.theme=t}catch{}
+</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MagentaTV στο Kodi: οδηγός βήμα βήμα για κάθε συσκευή","description":"Πώς βάζουμε το ανεπίσημο πρόσθετο MagentaTV GR σε Windows, Android TV, macOS, Linux, LibreELEC ή Raspberry Pi, συνδεόμαστε με QR και βλέπουμε κανάλια, replay και ταινίες.","inLanguage":"el","url":"https://mossygr.github.io/posts/magentatv-kodi/","datePublished":"2026-12-24T10:00:00.000Z","author":{"@type":"Person","name":"m0ss1"},"image":"https://mossygr.github.io/assets/img/magentatv-kodi/cover-1200.webp"}</script><link rel="stylesheet" href="/_astro/Portal.COlzz0mQ.css"></head><body data-lang="el"><a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a><header class="topbar"><a class="brand" href="/" aria-label="m0ss1"><span class="brand-symbol">m<span>₀</span></span><strong>m0ss1</strong></a><div class="topbar-actions"><button class="search-trigger" data-open="search-dialog" aria-label="Αναζήτηση"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.4-4.4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0"></path></svg><span>Αναζήτηση</span><kbd>⌘ K</kbd></button><a class="language-switch" href="/en/posts/magentatv-kodi/" lang="en" hreflang="en" aria-label="Read this page in English"><span class="selected">EL</span><span class="language-divider">/</span><span>EN</span></a><button class="icon-button" id="theme-toggle" aria-label="Αλλαγή εμφάνισης" title="Αλλαγή εμφάνισης"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0"></path></svg></button><button class="icon-button mobile-menu" data-open="navigation-dialog" aria-label="Πλοήγηση"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></header><noscript><nav class="noscript-navigation" aria-label="Πλοήγηση"><a href="/">Επισκόπηση</a><a href="/guides/">Τεχνικοί οδηγοί</a><a href="/categories/">Κατηγορίες</a><a href="/archives/">Όλα τα άρθρα</a></nav></noscript><div class="portal-grid"><main id="main" tabindex="-1" class="main-content page-enter reading"><div class="page-session prompt" data-pagefind-ignore aria-hidden="true"><b>m0ss1@docs:~$</b><span>read <span class="prompt-path">/posts/magentatv-kodi/</span><span class="cursor"></span></span></div><nav class="breadcrumbs" aria-label="Διαδρομή"><a href="/">Επισκόπηση</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg><a href="/categories/raspberry-pi/">Raspberry Pi</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg><span>Τεχνικοί οδηγοί</span></nav><article data-pagefind-body><header class="article-header"><p class="eyebrow">Raspberry Pi</p><h1 data-pagefind-meta="title">MagentaTV στο Kodi: οδηγός βήμα βήμα για κάθε συσκευή</h1><p class="article-deck">Πώς βάζουμε το ανεπίσημο πρόσθετο MagentaTV GR σε Windows, Android TV, macOS, Linux, LibreELEC ή Raspberry Pi, συνδεόμαστε με QR και βλέπουμε κανάλια, replay και ταινίες.</p><div class="article-meta"><span class="author-avatar">m₀</span><strong>m0ss1</strong><span>·</span><time datetime="2026-12-24T10:00:00.000Z">24 Δεκεμβρίου 2026</time></div></header><figure class="article-cover"><img src="/assets/img/magentatv-kodi/cover-1200.webp" alt="Το αρχικό μενού του πρόσθετου MagentaTV GR στο Kodi" width="1200" height="900" fetchpriority="high"></figure><div class="prose"><p>Έχω συνδρομή MagentaTV και ήθελα να τη βλέπω στο Kodi του Raspberry Pi, όχι μέσα από browser, όπου η εικόνα κολλούσε. Έτσι βγήκε το <strong>MagentaTV GR</strong>, ένα πρόσθετο που ανοίγει τη δική σου συνδρομή κατευθείαν στο Kodi.</p>
+<blockquote>
+<p><strong>Ανεπίσημο.</strong> Δεν συνδέεται με την Deutsche Telekom, την COSMOTE TELEKOM ή το MagentaTV και δεν έχει την έγκρισή τους. Χρειάζεται ενεργή συνδρομή. Δες τους όρους της υπηρεσίας πριν το χρησιμοποιήσεις. Αν αλλάξει κάτι στην υπηρεσία, μπορεί να σταματήσει να δουλεύει.</p>
+</blockquote>
+<h2 id="τι-θα-έχεις-στο-τέλος">Τι θα έχεις στο τέλος</h2>
+<ul>
+<li>Τα κανάλια του πακέτου σου.</li>
+<li>Replay έως 7 ημέρες πίσω και «από την αρχή», όπου το επιτρέπει το κανάλι.</li>
+<li>Ταινίες, σειρές, ντοκιμαντέρ, παιδικά και αναζήτηση.</li>
+<li>Ελληνικούς υπότιτλους σε ξένο ήχο, ή ελληνικό ήχο όπου δεν υπάρχουν υπότιτλοι.</li>
+</ul>
+<p>Τίτλοι που θέλουν ενοικίαση ή αγορά δεν εμφανίζονται. Το πρόσθετο δεν κατεβάζει και δεν γράφει προγράμματα.</p>
+<h2 id="τι-θα-χρειαστείς">Τι θα χρειαστείς</h2>
+<ol>
+<li><strong>Kodi 21 (Omega) ή νεότερο.</strong></li>
+<li><strong>Ενεργή συνδρομή MagentaTV στην Ελλάδα.</strong></li>
+<li><strong>Την εφαρμογή Telekom στο κινητό</strong>, συνδεδεμένη στον λογαριασμό σου. Με αυτή θα σκανάρεις το QR.</li>
+</ol>
+<h3 id="σε-ποιες-συσκευές-δουλεύει">Σε ποιες συσκευές δουλεύει</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Συσκευή</th><th>Κατάσταση</th></tr></thead><tbody><tr><td>Raspberry Pi 4 με Debian 13 ή Raspberry Pi OS</td><td><strong>Δοκιμασμένο.</strong> Εκεί το χρησιμοποιώ</td></tr><tr><td>Windows, macOS, Android και Android TV, άλλο Linux, LibreELEC</td><td>Το πρόσθετο εγκαθίσταται και τα εξαρτήματα υπάρχουν, αλλά <strong>δεν το έχω δοκιμάσει</strong></td></tr><tr><td>iPhone, iPad, Apple TV</td><td>Όχι. Δεν υπάρχει Widevine για το Kodi τους</td></tr></tbody></table>
+<p>Αν το δοκιμάσεις σε κάτι άλλο, γράψε μου αν έπαιξε.</p>
+<h2 id="βήμα-1-βάλε-το-kodi">Βήμα 1: Βάλε το Kodi</h2>
+<p>Βρες τη συσκευή σου. Αν έχεις ήδη Kodi 21, πήγαινε στο <a href="#step-2">βήμα 2</a>.</p>
+<h3 id="windows">Windows</h3>
+<ol>
+<li>Κατέβασε από το <a href="https://kodi.tv/download/">kodi.tv/download</a> τον <strong>Installer των 64 bit</strong> και τρέξε τον.</li>
+<li><strong>Μην πάρεις την έκδοση του Microsoft Store.</strong> Εκεί δεν εγκαθίσταται το Widevine, και τα κανάλια δεν θα παίξουν.</li>
+</ol>
+<h3 id="macos">macOS</h3>
+<p>Κατέβασε από το <a href="https://kodi.tv/download/">kodi.tv/download</a> το αρχείο για τον επεξεργαστή σου, <strong>ARM64</strong> για Mac με Apple Silicon ή <strong>x86_64</strong> για Intel. Άνοιξέ το και σύρε το Kodi στις Εφαρμογές.</p>
+<h3 id="android-και-android-tv">Android και Android TV</h3>
+<ol>
+<li>Εγκατάστησε το Kodi από το <strong>Google Play</strong>.</li>
+<li>Στο πρώτο άνοιγμα δώσε <strong>άδεια για τα αρχεία</strong>, αλλιώς δεν θα βλέπει το zip.</li>
+</ol>
+<p>Το Widevine υπάρχει ήδη μέσα στο Android.</p>
+<h3 id="raspberry-pi-os-debian-και-ubuntu">Raspberry Pi OS, Debian και Ubuntu</h3>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="background-color:#fff;--shiki-dark-bg:#0a0c10;color:#24292e;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#FFB757">sudo</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> apt</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> update</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#FFB757">sudo</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> apt</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> install</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> kodi</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> kodi-inputstream-adaptive</span></span></code></pre>
+<p>Το δεύτερο πακέτο παίζει τη ροή. Σε αυτά τα συστήματα έρχεται από το <code>apt</code> και όχι μέσα από το Kodi. Δες με <code>kodi --version</code> ότι έχεις έκδοση 21 ή νεότερη, γιατί οι παλιότερες διανομές έχουν παλιό Kodi.</p>
+<h3 id="libreelec">LibreELEC</h3>
+<p>Το Kodi είναι ήδη εκεί. Χρειάζεσαι <strong>LibreELEC 12</strong> ή νεότερο, που έχει Kodi 21.</p>
+<h2 id="step-2">Βήμα 2: Κατέβασε το πρόσθετο</h2>
+<ol>
+<li>Κατέβασε το <code>plugin.video.magentagr-….zip</code> από τη σελίδα <a href="https://github.com/mossygr/plugin.video.magentagr/releases/latest">Releases</a>.</li>
+<li><strong>Μην το αποσυμπιέσεις.</strong> Αν ο browser σου το ανοίγει μόνος του, όπως κάνει το Safari, κατέβασέ το με άλλον.</li>
+<li>Βάλε το κάπου που το βλέπει το Kodi:</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Συσκευή</th><th>Πού</th></tr></thead><tbody><tr><td>Windows, macOS, Linux</td><td>Στον φάκελο λήψεων</td></tr><tr><td>Κινητό ή tablet Android</td><td>Στις Λήψεις</td></tr><tr><td>Android TV</td><td>Σε USB stick</td></tr><tr><td>LibreELEC</td><td>Σε USB stick ή στον κοινόχρηστο φάκελο Downloads από το δίκτυο</td></tr></tbody></table>
+<h2 id="βήμα-3-επίτρεψε-τις-άγνωστες-πηγές">Βήμα 3: Επίτρεψε τις άγνωστες πηγές</h2>
+<p>Το Kodi δεν δέχεται πρόσθετα από αρχείο, μέχρι να του το επιτρέψεις μία φορά.</p>
+<ol>
+<li>Στο αρχικό μενού του Kodi πάτα <strong>Πρόσθετα</strong>, και μετά το <strong>εικονίδιο με το ανοιχτό κουτί</strong> πάνω αριστερά.</li>
+<li>Διάλεξε <strong>Εγκατάσταση από αρχείο zip</strong>.</li>
+</ol>
+<figure><img src="/assets/img/magentatv-kodi/zip-menu-el-1200.webp" alt="Ο περιηγητής πρόσθετων του Kodi με επιλεγμένο το Εγκατάσταση από αρχείο zip" width="1200" height="675" srcset="/assets/img/magentatv-kodi/zip-menu-el-480.webp 480w, /assets/img/magentatv-kodi/zip-menu-el-800.webp 800w, /assets/img/magentatv-kodi/zip-menu-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Πρόσθετα → ανοιχτό κουτί → Εγκατάσταση από αρχείο zip.</figcaption></figure>
+<ol start="3">
+<li>Θα βγει το μήνυμα ότι οι άγνωστες πηγές είναι κλειστές. Πάτα <strong>Ρυθμίσεις</strong>.</li>
+</ol>
+<figure><img src="/assets/img/magentatv-kodi/unknown-off-el-1200.webp" alt="Το μήνυμα του Kodi ότι η εγκατάσταση από άγνωστες πηγές είναι απενεργοποιημένη, με κουμπιά Ρυθμίσεις και Εντάξει" width="1200" height="675" srcset="/assets/img/magentatv-kodi/unknown-off-el-480.webp 480w, /assets/img/magentatv-kodi/unknown-off-el-800.webp 800w, /assets/img/magentatv-kodi/unknown-off-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Μερικά μηνύματα βγαίνουν στα αγγλικά, ακόμα και στο ελληνικό Kodi.</figcaption></figure>
+<ol start="4">
+<li>Άνοιξε τον διακόπτη <strong>Άγνωστες πηγές</strong> και απάντησε <strong>Ναι</strong> στην προειδοποίηση.</li>
+</ol>
+<figure><img src="/assets/img/magentatv-kodi/unknown-on-el-1200.webp" alt="Ρυθμίσεις, Σύστημα, Πρόσθετα, με ανοιχτό τον διακόπτη Άγνωστες πηγές" width="1200" height="675" srcset="/assets/img/magentatv-kodi/unknown-on-el-480.webp 480w, /assets/img/magentatv-kodi/unknown-on-el-800.webp 800w, /assets/img/magentatv-kodi/unknown-on-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Ο διακόπτης πρέπει να είναι έτσι, ανοιχτός.</figcaption></figure>
+<p>Η προειδοποίηση είναι σοβαρή: ένα πρόσθετο έχει πρόσβαση στα αρχεία σου. Βάζε μόνο όσα εμπιστεύεσαι. Μετά την εγκατάσταση μπορείς να τον ξανακλείσεις.</p>
+<h2 id="βήμα-4-εγκατάστησε-το-zip">Βήμα 4: Εγκατάστησε το zip</h2>
+<ol>
+<li>Γύρνα πίσω και πάτα ξανά <strong>Εγκατάσταση από αρχείο zip</strong>.</li>
+<li>Βρες το αρχείο. Ο <strong>Αρχικός φάκελος</strong> είναι ο προσωπικός σου φάκελος, και το USB φαίνεται με το όνομά του.</li>
+<li>Διάλεξε το zip και πάτα <strong>Εντάξει</strong>.</li>
+</ol>
+<figure><img src="/assets/img/magentatv-kodi/zip-file-el-1200.webp" alt="Το παράθυρο Εγκατάσταση από αρχείο zip με επιλεγμένο το plugin.video.magentagr" width="1200" height="675" srcset="/assets/img/magentatv-kodi/zip-file-el-480.webp 480w, /assets/img/magentatv-kodi/zip-file-el-800.webp 800w, /assets/img/magentatv-kodi/zip-file-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Επίλεξε το zip όπως είναι, κλειστό.</figcaption></figure>
+<p>Το Kodi κατεβάζει μόνο του ό,τι άλλο χρειάζεται. Θέλει σύνδεση στο internet και λίγα δευτερόλεπτα.</p>
+<h2 id="βήμα-5-συνδέσου-με-qr">Βήμα 5: Συνδέσου με QR</h2>
+<ol>
+<li>Στο αρχικό μενού πήγαινε <strong>Πρόσθετα → Πρόσθετα βίντεο → MagentaTV GR</strong>.</li>
+</ol>
+<figure><img src="/assets/img/magentatv-kodi/video-addons-el-1200.webp" alt="Το MagentaTV GR στα πρόσθετα βίντεο του Kodi" width="1200" height="675" srcset="/assets/img/magentatv-kodi/video-addons-el-480.webp 480w, /assets/img/magentatv-kodi/video-addons-el-800.webp 800w, /assets/img/magentatv-kodi/video-addons-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Αν το βλέπεις εδώ, η εγκατάσταση πέτυχε.</figcaption></figure>
+<ol start="2">
+<li>Διάλεξε <strong>Σύνδεση με QR (εφαρμογή Telekom)</strong>.</li>
+</ol>
+<figure><img src="/assets/img/magentatv-kodi/sign-in-el-1200.webp" alt="Το μενού πριν τη σύνδεση, με τις επιλογές Σύνδεση με QR και Ρυθμίσεις" width="1200" height="675" srcset="/assets/img/magentatv-kodi/sign-in-el-480.webp 480w, /assets/img/magentatv-kodi/sign-in-el-800.webp 800w, /assets/img/magentatv-kodi/sign-in-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Πριν συνδεθείς υπάρχουν μόνο δύο επιλογές.</figcaption></figure>
+<ol start="3">
+<li>Στο κινητό άνοιξε την εφαρμογή <strong>Telekom → εικόνα προφίλ → Είσοδος με κωδικό QR</strong>.</li>
+<li>Σκάναρε την οθόνη. Αν αργήσεις, ο κωδικός ανανεώνεται μόνος του κάθε δύο λεπτά.</li>
+</ol>
+<figure><img src="/assets/img/magentatv-kodi/qr-1200.webp" alt="Η οθόνη σύνδεσης με οδηγίες και κωδικό QR, θολωμένο στη φωτογραφία" width="1200" height="675" srcset="/assets/img/magentatv-kodi/qr-480.webp 480w, /assets/img/magentatv-kodi/qr-800.webp 800w, /assets/img/magentatv-kodi/qr-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Τον κωδικό τον έχω θολώσει. Μη δείχνεις τον δικό σου σε κανέναν.</figcaption></figure>
+<ol start="5">
+<li>Αν το προφίλ σου έχει PIN, γράψ’ το με το τηλεχειριστήριο. Δεν αποθηκεύεται.</li>
+</ol>
+<p>Το Kodi μετράει ως μία συσκευή της συνδρομής σου. Αν έχεις φτάσει το όριο, αφαίρεσε μία από την επίσημη εφαρμογή.</p>
+<h2 id="βήμα-6-βάλε-το-widevine-αν-σου-το-ζητήσει">Βήμα 6: Βάλε το Widevine, αν σου το ζητήσει</h2>
+<p>Η ροή είναι προστατευμένη και χωρίς Widevine δεν παίζει τίποτα. Πάτα ένα κανάλι και δες τι γίνεται:</p>
+<ul>
+<li><strong>Παίζει:</strong> τελείωσες, πήγαινε στο επόμενο βήμα.</li>
+<li><strong>Βγαίνει η άδεια της Google:</strong> διάβασέ τη και πάτα <strong>Δέχομαι</strong>. Το Kodi το κατεβάζει και το βάζει μόνο του. Αυτό περιμένεις σε Windows, macOS, Linux και LibreELEC.</li>
+</ul>
+<figure><img src="/assets/img/magentatv-kodi/widevine-el-1200.webp" alt="Το παράθυρο Widevine CDM EULA με κουμπιά Δέχομαι και Ακύρωση" width="1200" height="675" srcset="/assets/img/magentatv-kodi/widevine-el-480.webp 480w, /assets/img/magentatv-kodi/widevine-el-800.webp 800w, /assets/img/magentatv-kodi/widevine-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Η άδεια του Widevine βγαίνει μόνο την πρώτη φορά.</figcaption></figure>
+<h3 id="αν-δεν-πετύχει-σε-raspberry-pi-os">Αν δεν πετύχει σε Raspberry Pi OS</h3>
+<p>Στο δικό μου Raspberry Pi το Widevine ήρθε από το <code>apt</code> και το έδειξα στο Kodi με έναν σύνδεσμο:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="background-color:#fff;--shiki-dark-bg:#0a0c10;color:#24292e;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#FFB757">sudo</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> apt</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> install</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> libwidevinecdm0</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#FFB757">mkdir</span><span style="color:#005CC5;--shiki-dark:#91CBFF"> -p</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> ~/.kodi/cdm</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#FFB757">ln</span><span style="color:#005CC5;--shiki-dark:#91CBFF"> -s</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> /opt/WidevineCdm/gmp-widevinecdm/latest/libwidevinecdm.so</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> ~/.kodi/cdm/</span></span></code></pre>
+<p>Κλείσε και ξανάνοιξε το Kodi.</p>
+<h2 id="βήμα-7-δες-τηλεόραση">Βήμα 7: Δες τηλεόραση</h2>
+<h3 id="κανάλια">Κανάλια</h3>
+<p>Πάτα ένα κανάλι για να ανοίξει ζωντανά. Με το μενού περιβάλλοντος, δηλαδή το πλήκτρο <strong>C</strong> ή παρατεταμένο πάτημα του OK, βρίσκεις το πρόγραμμα και το replay του.</p>
+<figure><img src="/assets/img/magentatv-kodi/channels-1200.webp" alt="Η λίστα καναλιών του πρόσθετου στο Kodi" width="1200" height="675" srcset="/assets/img/magentatv-kodi/channels-480.webp 480w, /assets/img/magentatv-kodi/channels-800.webp 800w, /assets/img/magentatv-kodi/channels-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Βλέπεις τα κανάλια του πακέτου σου.</figcaption></figure>
+<h3 id="replay-tv">Replay TV</h3>
+<p>Διάλεξε κανάλι, μετά μέρα και μετά εκπομπή. Σε ό,τι παίζει αυτή τη στιγμή γράφει «από την αρχή».</p>
+<figure><img src="/assets/img/magentatv-kodi/replay-days-1200.webp" alt="Οι ημέρες του replay, από σήμερα έως μία εβδομάδα πίσω" width="1200" height="675" srcset="/assets/img/magentatv-kodi/replay-days-480.webp 480w, /assets/img/magentatv-kodi/replay-days-800.webp 800w, /assets/img/magentatv-kodi/replay-days-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Έως 7 ημέρες πίσω.</figcaption></figure>
+<figure><img src="/assets/img/magentatv-kodi/replay-programmes-1200.webp" alt="Οι εκπομπές μιας ημέρας με την ώρα τους" width="1200" height="675" srcset="/assets/img/magentatv-kodi/replay-programmes-480.webp 480w, /assets/img/magentatv-kodi/replay-programmes-800.webp 800w, /assets/img/magentatv-kodi/replay-programmes-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Οι εκπομπές της ημέρας, με την ώρα που παίχτηκαν.</figcaption></figure>
+<h3 id="ταινίες-και-σειρές">Ταινίες και σειρές</h3>
+<p>Είναι οργανωμένες όπως στο MagentaTV. Αν ξέρεις τι ψάχνεις, η <strong>Αναζήτηση</strong> είναι πιο γρήγορη.</p>
+<figure><img src="/assets/img/magentatv-kodi/films-1200.webp" alt="Οι κατηγορίες ταινιών του πρόσθετου" width="1200" height="675" srcset="/assets/img/magentatv-kodi/films-480.webp 480w, /assets/img/magentatv-kodi/films-800.webp 800w, /assets/img/magentatv-kodi/films-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Οι κατηγορίες αλλάζουν μαζί με την υπηρεσία.</figcaption></figure>
+<h2 id="ρυθμίσεις-που-αξίζουν">Ρυθμίσεις που αξίζουν</h2>
+<p>Από το αρχικό μενού του πρόσθετου, στις <strong>Ρυθμίσεις</strong>. Ισχύουν από το επόμενο κανάλι ή ταινία που θα ανοίξεις.</p>
+<figure><img src="/assets/img/magentatv-kodi/settings-el-1200.webp" alt="Οι ρυθμίσεις του πρόσθετου: ποιότητα εικόνας, ελληνικοί υπότιτλοι και ελληνικός ήχος" width="1200" height="675" srcset="/assets/img/magentatv-kodi/settings-el-480.webp 480w, /assets/img/magentatv-kodi/settings-el-800.webp 800w, /assets/img/magentatv-kodi/settings-el-1200.webp 1200w" sizes="(max-width: 768px) 92vw, 720px" loading="lazy"><figcaption>Οι προεπιλογές κάνουν για τους περισσότερους.</figcaption></figure>
+<ul>
+<li><strong>Ποιότητα εικόνας:</strong> «Η καλύτερη για τη συσκευή» δίνει 1080p, ή 720p σε Raspberry Pi με αδύναμο τροφοδοτικό. Μπορείς να διαλέξεις και μόνος σου.</li>
+<li><strong>Ελληνικοί υπότιτλοι σε ξένο ήχο.</strong></li>
+<li><strong>Ελληνικός ήχος όταν δεν υπάρχουν υπότιτλοι</strong>, όπως σε κάποια παιδικά κανάλια.</li>
+</ul>
+<h2 id="αν-κάτι-δεν-πάει-καλά">Αν κάτι δεν πάει καλά</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Τι βλέπεις</th><th>Τι κάνεις</th></tr></thead><tbody><tr><td>Δεν βρίσκεις το zip μέσα στο Kodi</td><td>Σε Android δώσε στο Kodi άδεια για τα αρχεία. Αλλιώς βάλ’ το σε USB</td></tr><tr><td>Η εγκατάσταση αποτυγχάνει</td><td>Έλεγξε ότι έχεις Kodi 21 και internet. Σε Debian, Ubuntu και Raspberry Pi OS βάλε το <code>kodi-inputstream-adaptive</code></td></tr><tr><td>Τα μενού ανοίγουν αλλά δεν παίζει τίποτα</td><td>Λείπει το Widevine, δες το βήμα 6. Σε Windows έλεγξε ότι δεν έχεις την έκδοση του Microsoft Store</td></tr><tr><td>Η εικόνα κολλάει</td><td>Διάλεξε 720p στις ρυθμίσεις</td></tr><tr><td>«Παίζει ήδη σε όσες συσκευές επιτρέπει η συνδρομή»</td><td>Κλείσε την προβολή σε άλλη συσκευή</td></tr><tr><td>«Πρόσκαιρο πρόβλημα στο MagentaTV»</td><td>Δοκίμασε ξανά σε λίγο, το σφάλμα είναι της υπηρεσίας</td></tr><tr><td>«Το κανάλι δεν περιλαμβάνεται στο πακέτο σου»</td><td>Το κανάλι δεν ανήκει στη συνδρομή σου</td></tr></tbody></table>
+<p>Για οτιδήποτε άλλο, ψάξε στο <code>kodi.log</code> γραμμές με <code>[magentagr]</code>.</p>
+<h3 id="raspberry-pi-έλεγξε-το-τροφοδοτικό">Raspberry Pi: έλεγξε το τροφοδοτικό</h3>
+<p>Στο δικό μου η τάση έπεφτε και ο επεξεργαστής έμενε στα 600 από τα 1800 MHz. Οι ταινίες σε 1080p δεν προλάβαιναν να παίξουν, ενώ στα 720p έπαιζαν κανονικά. Έλεγξέ το με:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="background-color:#fff;--shiki-dark-bg:#0a0c10;color:#24292e;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#FFB757">vcgencmd</span><span style="color:#032F62;--shiki-dark:#ADDCFF"> get_throttled</span></span></code></pre>
+<p>Το <code>throttled=0x0</code> σημαίνει ότι όλα είναι εντάξει. Με οτιδήποτε άλλο, το Pi έχει δει χαμηλή τάση ή έχει περιορίσει την ταχύτητά του από τότε που άνοιξε. Για το Raspberry Pi 4 το σωστό τροφοδοτικό είναι 5,1 V / 3 A.</p>
+<h2 id="ενημέρωση-και-αφαίρεση">Ενημέρωση και αφαίρεση</h2>
+<ul>
+<li><strong>Ενημέρωση:</strong> κατέβασε το νέο zip και κάνε ξανά το βήμα 4. Η σύνδεση και οι ρυθμίσεις μένουν.</li>
+<li><strong>Αφαίρεση:</strong> πάτα πρώτα <strong>Αποσύνδεση</strong> μέσα στο πρόσθετο. Μετά, στα <strong>Πρόσθετα βίντεο</strong>, άνοιξε το μενού περιβάλλοντος του MagentaTV GR και διάλεξε πληροφορίες και απεγκατάσταση.</li>
+</ul>
+<h2 id="τι-γίνεται-με-τα-στοιχεία-μου">Τι γίνεται με τα στοιχεία μου</h2>
+<p>Το πρόσθετο δεν ζητά και δεν αποθηκεύει κωδικό. Η σύνδεση μένει μόνο στο Kodi σου, στον φάκελο <code>userdata/addon_data/plugin.video.magentagr</code>. Μην τον δώσεις σε κανέναν, γιατί δίνει πρόσβαση στη συνδρομή σου. Με την <strong>Αποσύνδεση</strong> σβήνεται.</p>
+<h2 id="πηγές">Πηγές</h2>
+<ul>
+<li><a href="https://kodi.tv/download/">Λήψη του Kodi</a></li>
+<li><a href="https://github.com/xbmc/inputstream.adaptive/wiki/Integration-DRM">InputStream Adaptive: DRM και Widevine</a></li>
+<li><a href="https://github.com/emilsvennesson/script.module.inputstreamhelper">InputStream Helper, που εγκαθιστά το Widevine</a></li>
+</ul></div><footer class="article-tags"><a href="/tags/kodi/"># kodi</a><a href="/tags/magentatv/"># magentatv</a><a href="/tags/raspberry-pi/"># raspberry pi</a><a href="/tags/widevine/"># widevine</a></footer></article><div class="reading-end"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4V4m8 2v15"></path></svg><span>Συνέχισε την εξερεύνηση</span><a href="/archives/">Όλα τα άρθρα →</a></div><footer class="site-footer"><span>© 2026 m0ss1</span><a href="https://github.com/mossygr/mossygr.github.io">GitHub <span aria-hidden="true">↗</span></a></footer></main><aside class="right-rail" aria-label="Σε αυτή τη σελίδα"><nav class="toc"><p>Σε αυτή τη σελίδα</p><ol><li><a href="#τι-θα-έχεις-στο-τέλος">Τι θα έχεις στο τέλος</a></li><li><a href="#τι-θα-χρειαστείς">Τι θα χρειαστείς</a></li><li class="nested"><a href="#σε-ποιες-συσκευές-δουλεύει">Σε ποιες συσκευές δουλεύει</a></li><li><a href="#βήμα-1-βάλε-το-kodi">Βήμα 1: Βάλε το Kodi</a></li><li class="nested"><a href="#windows">Windows</a></li><li class="nested"><a href="#macos">macOS</a></li><li class="nested"><a href="#android-και-android-tv">Android και Android TV</a></li><li class="nested"><a href="#raspberry-pi-os-debian-και-ubuntu">Raspberry Pi OS, Debian και Ubuntu</a></li><li class="nested"><a href="#libreelec">LibreELEC</a></li><li><a href="#step-2">Βήμα 2: Κατέβασε το πρόσθετο</a></li><li><a href="#βήμα-3-επίτρεψε-τις-άγνωστες-πηγές">Βήμα 3: Επίτρεψε τις άγνωστες πηγές</a></li><li><a href="#βήμα-4-εγκατάστησε-το-zip">Βήμα 4: Εγκατάστησε το zip</a></li><li><a href="#βήμα-5-συνδέσου-με-qr">Βήμα 5: Συνδέσου με QR</a></li><li><a href="#βήμα-6-βάλε-το-widevine-αν-σου-το-ζητήσει">Βήμα 6: Βάλε το Widevine, αν σου το ζητήσει</a></li><li class="nested"><a href="#αν-δεν-πετύχει-σε-raspberry-pi-os">Αν δεν πετύχει σε Raspberry Pi OS</a></li><li><a href="#βήμα-7-δες-τηλεόραση">Βήμα 7: Δες τηλεόραση</a></li><li class="nested"><a href="#κανάλια">Κανάλια</a></li><li class="nested"><a href="#replay-tv">Replay TV</a></li><li class="nested"><a href="#ταινίες-και-σειρές">Ταινίες και σειρές</a></li><li><a href="#ρυθμίσεις-που-αξίζουν">Ρυθμίσεις που αξίζουν</a></li><li><a href="#αν-κάτι-δεν-πάει-καλά">Αν κάτι δεν πάει καλά</a></li><li class="nested"><a href="#raspberry-pi-έλεγξε-το-τροφοδοτικό">Raspberry Pi: έλεγξε το τροφοδοτικό</a></li><li><a href="#ενημέρωση-και-αφαίρεση">Ενημέρωση και αφαίρεση</a></li><li><a href="#τι-γίνεται-με-τα-στοιχεία-μου">Τι γίνεται με τα στοιχεία μου</a></li><li><a href="#πηγές">Πηγές</a></li></ol></nav><div class="rail-note"><span class="status-dot"></span>Κατασκευάζουμε. Καταγράφουμε. Μοιραζόμαστε.</div></aside></div><details class="mobile-toc"><summary>Σε αυτή τη σελίδα</summary><nav><ol><li><a href="#τι-θα-έχεις-στο-τέλος">Τι θα έχεις στο τέλος</a></li><li><a href="#τι-θα-χρειαστείς">Τι θα χρειαστείς</a></li><li><a href="#σε-ποιες-συσκευές-δουλεύει">Σε ποιες συσκευές δουλεύει</a></li><li><a href="#βήμα-1-βάλε-το-kodi">Βήμα 1: Βάλε το Kodi</a></li><li><a href="#windows">Windows</a></li><li><a href="#macos">macOS</a></li><li><a href="#android-και-android-tv">Android και Android TV</a></li><li><a href="#raspberry-pi-os-debian-και-ubuntu">Raspberry Pi OS, Debian και Ubuntu</a></li><li><a href="#libreelec">LibreELEC</a></li><li><a href="#step-2">Βήμα 2: Κατέβασε το πρόσθετο</a></li><li><a href="#βήμα-3-επίτρεψε-τις-άγνωστες-πηγές">Βήμα 3: Επίτρεψε τις άγνωστες πηγές</a></li><li><a href="#βήμα-4-εγκατάστησε-το-zip">Βήμα 4: Εγκατάστησε το zip</a></li><li><a href="#βήμα-5-συνδέσου-με-qr">Βήμα 5: Συνδέσου με QR</a></li><li><a href="#βήμα-6-βάλε-το-widevine-αν-σου-το-ζητήσει">Βήμα 6: Βάλε το Widevine, αν σου το ζητήσει</a></li><li><a href="#αν-δεν-πετύχει-σε-raspberry-pi-os">Αν δεν πετύχει σε Raspberry Pi OS</a></li><li><a href="#βήμα-7-δες-τηλεόραση">Βήμα 7: Δες τηλεόραση</a></li><li><a href="#κανάλια">Κανάλια</a></li><li><a href="#replay-tv">Replay TV</a></li><li><a href="#ταινίες-και-σειρές">Ταινίες και σειρές</a></li><li><a href="#ρυθμίσεις-που-αξίζουν">Ρυθμίσεις που αξίζουν</a></li><li><a href="#αν-κάτι-δεν-πάει-καλά">Αν κάτι δεν πάει καλά</a></li><li><a href="#raspberry-pi-έλεγξε-το-τροφοδοτικό">Raspberry Pi: έλεγξε το τροφοδοτικό</a></li><li><a href="#ενημέρωση-και-αφαίρεση">Ενημέρωση και αφαίρεση</a></li><li><a href="#τι-γίνεται-με-τα-στοιχεία-μου">Τι γίνεται με τα στοιχεία μου</a></li><li><a href="#πηγές">Πηγές</a></li></ol></nav></details><dialog id="navigation-dialog" class="navigation-dialog" aria-label="Πλοήγηση"><div class="dialog-bar"><span>Πλοήγηση</span><button class="icon-button" data-close aria-label="Κλείσιμο"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg></button></div><nav aria-label="Πλοήγηση"><div class="nav-group"><p class="nav-label">ΞΕΚΙΝΗΣΕ ΕΔΩ</p><a class="nav-link" href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5M2 12l10 5 10-5M2 16l10 5 10-5"></path></svg>Επισκόπηση</a><a class="nav-link" href="/guides/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4V4m8 2v15"></path></svg>Τεχνικοί οδηγοί</a><a class="nav-link" href="/projects/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"></path></svg>Projects</a><a class="nav-link" href="/archives/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4V4m8 2v15"></path></svg>Όλα τα άρθρα</a></div><div class="nav-group"><a class="nav-label nav-label-link" href="/categories/">Κατηγορίες</a><details><summary>HackTheBox<span>9</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/hackthebox/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/Brutforce-attack-technics/">Brutforce attack technics</a><a class="nav-doc" href="/posts/Jerry/">Jerry</a><a class="nav-doc" href="/posts/Weak-RSA/">Weak RSA</a><a class="nav-doc" href="/posts/Templed/">Templed</a><a class="nav-doc" href="/posts/Find-The-Easy-Pass/">Find The Easy Pass</a><a class="nav-doc" href="/posts/Lame/">Lame</a><a class="nav-doc" href="/posts/test/">Lame</a><a class="nav-doc" href="/posts/Emdee-five-for-life/">Emdee five for life</a><a class="nav-doc" href="/posts/FreeLancer/">FreeLancer</a></div></details><details><summary>Challenges<span>6</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/challenges/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/Brutforce-attack-technics/">Brutforce attack technics</a><a class="nav-doc" href="/posts/Weak-RSA/">Weak RSA</a><a class="nav-doc" href="/posts/Templed/">Templed</a><a class="nav-doc" href="/posts/Find-The-Easy-Pass/">Find The Easy Pass</a><a class="nav-doc" href="/posts/Emdee-five-for-life/">Emdee five for life</a><a class="nav-doc" href="/posts/FreeLancer/">FreeLancer</a></div></details><details><summary>CTF<span>5</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/ctf/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/TryHackMe-Reverse-Engineering/">TryHackMe - Reverse Engineering</a><a class="nav-doc" href="/posts/Jerry/">Jerry</a><a class="nav-doc" href="/posts/Jack/">Jack - TryHackMe</a><a class="nav-doc" href="/posts/Lame/">Lame</a><a class="nav-doc" href="/posts/test/">Lame</a></div></details><details><summary>Burpsuite<span>1</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/burpsuite/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/Burpsuite-on-firefox/">Use BurpSuite on firefox</a></div></details><details><summary>tutorials<span>1</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/tutorials/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/Burpsuite-on-firefox/">Use BurpSuite on firefox</a></div></details><details><summary>TryHackMe<span>2</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/tryhackme/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/TryHackMe-Reverse-Engineering/">TryHackMe - Reverse Engineering</a><a class="nav-doc" href="/posts/Jack/">Jack - TryHackMe</a></div></details><details><summary>Τεχνική ανάλυση<span>1</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/τεχνική-ανάλυση/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/Doji-%CE%BA%CE%B5%CF%81%CE%AF.-%CE%A4%CE%BF-%CE%BA%CE%B5%CF%81%CE%AF-%CF%84%CE%B7%CF%82-%CE%B1%CE%BB%CE%BB%CE%B1%CE%B3%CE%AE%CF%82-%CF%84%CE%AC%CF%83%CE%B7%CF%82.(REVERSAL)/">Doji κερί. Το κερί της αλλαγής τάσης.(REVERSAL).</a></div></details><details><summary>Κεριά<span>1</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/κεριά/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/Doji-%CE%BA%CE%B5%CF%81%CE%AF.-%CE%A4%CE%BF-%CE%BA%CE%B5%CF%81%CE%AF-%CF%84%CE%B7%CF%82-%CE%B1%CE%BB%CE%BB%CE%B1%CE%B3%CE%AE%CF%82-%CF%84%CE%AC%CF%83%CE%B7%CF%82.(REVERSAL)/">Doji κερί. Το κερί της αλλαγής τάσης.(REVERSAL).</a></div></details><details><summary>Arduino<span>1</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/arduino/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/robot/">Ρομπότ 4WD: από την καλωδίωση στην πρώτη διαδρομή</a></div></details><details><summary>Ρομποτική<span>1</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/ρομποτική/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/robot/">Ρομπότ 4WD: από την καλωδίωση στην πρώτη διαδρομή</a></div></details><details open><summary>Raspberry Pi<span>2</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/raspberry-pi/">Επισκόπηση κατηγορίας →</a><a class="nav-doc active" href="/posts/magentatv-kodi/" aria-current="page">MagentaTV στο Kodi: οδηγός βήμα βήμα για κάθε συσκευή</a><a class="nav-doc" href="/posts/gpi-case-2w-pi-zero-w-recalbox/">GPi Case 2W και Pi Zero W: στήνουμε το Recalbox 9.2</a></div></details><details><summary>Retro gaming<span>1</span></summary><div class="nav-children"><a class="nav-doc nav-category-overview" href="/categories/retro-gaming/">Επισκόπηση κατηγορίας →</a><a class="nav-doc" href="/posts/gpi-case-2w-pi-zero-w-recalbox/">GPi Case 2W και Pi Zero W: στήνουμε το Recalbox 9.2</a></div></details></div><div class="nav-bottom"><span class="status-dot"></span>Σημειώσεις από την πράξη</div></nav></dialog><dialog id="search-dialog" class="search-dialog" aria-label="Αναζήτηση"><div class="search-input-row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.4-4.4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0"></path></svg><label class="sr-only" for="search-input">Αναζήτηση</label><input id="search-input" type="search" placeholder="Αναζήτησε οδηγούς, κώδικα, projects…" autocomplete="off"><button class="icon-button" data-close aria-label="Κλείσιμο"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg></button></div><div class="search-status" role="status" aria-live="polite"></div><ol id="search-results"></ol><div class="search-footer"><span>Αναζήτηση στο πλήρες περιεχόμενο</span><kbd>esc</kbd></div></dialog><script type="module" src="/_astro/Portal.astro_astro_type_script_index_0_lang.gTFYtjXa.js"></script><script src="/unregister.js" defer></script></body></html>
