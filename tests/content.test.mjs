@@ -6,8 +6,8 @@ const read=p=>readFileSync(p,'utf8');
 const docs=['el','en'].flatMap(lang=>readdirSync(`src/content/docs/${lang}`).map(name=>({path:`src/content/docs/${lang}/${name}`,lang,source:read(`src/content/docs/${lang}/${name}`)})));
 const meta=(source,name)=>source.match(new RegExp(`^${name}: (.+)$`,'m'))?.[1].replace(/^['"]|['"]$/g,'');
 const fences=source=>[...source.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map(m=>m[1]);
-test('32 migrated documents have reciprocal language keys and unique stable URLs',()=>{
- assert.equal(docs.length,32);const paths=new Set();
+test('all 34 documents (32 migrated, 2 newer) have reciprocal language keys and unique stable URLs',()=>{
+ assert.equal(docs.length,34);const paths=new Set();
  for(const doc of docs){const key=meta(doc.source,'key'),path=meta(doc.source,'permalink');assert.ok(key);assert.ok(path.startsWith('/'));assert.ok(!paths.has(path),'duplicate '+path);paths.add(path);assert.equal(docs.filter(d=>meta(d.source,'key')===key).length,2);assert.equal(path.startsWith('/en/'),doc.lang==='en');assert.ok(!/\{%|\{\{[^}]/.test(doc.source),'Liquid leaked: '+doc.path);}
  assert.ok(paths.has('/robot/'));assert.ok(paths.has('/en/robot/'));assert.ok(paths.has('/posts/Lame/'));
 });
