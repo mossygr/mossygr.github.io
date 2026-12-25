@@ -1,0 +1,58 @@
+.page { padding-top: clamp(36px, 5vw, 64px); }
+.page-head { margin-bottom: 36px; }
+.page-head h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 700; }
+.page-head p { max-width: 66ch; margin-top: 12px; color: var(--ink-2); font-size: 1.08rem; }
+.page-head .page-count { margin-top: 6px; font: 500 15px/1.5 var(--mono); }
+
+.rows { display: grid; list-style: none; border-top: 1px solid var(--line); }
+.rows li { border-bottom: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 224px minmax(0, 1fr); align-items: center; gap: 30px; padding: 22px 0; text-decoration: none; }
+.row:not(:has(.row-picture)) { grid-template-columns: minmax(0, 1fr); }
+.row-picture { display: block; height: 142px; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: var(--sink); }
+.row-picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.row h2, .row h3 { font-size: 1.36rem; font-weight: 600; }
+.row-description { display: block; max-width: 72ch; margin-top: 8px; color: var(--ink-2); font-size: 16.5px; line-height: 1.58; }
+.row-facts { display: flex; flex-wrap: wrap; gap: 3px 20px; margin-top: 11px; color: var(--ink-2); font-size: 15.5px; }
+.row-section { color: var(--section); font-weight: 600; }
+.row:hover h2, .row:hover h3 { text-decoration: underline; text-decoration-color: var(--section); text-decoration-thickness: 3px; }
+.row:hover .row-picture { border-color: var(--section); }
+@media (max-width: 699px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .row-picture { height: auto; aspect-ratio: 16 / 9; }
+}
+
+/* Labs, as a parts list */
+.labs { --columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 2.2fr) minmax(0, 1.4fr) 64px; }
+.labs-head, .lab { display: grid; grid-template-columns: var(--columns); gap: 20px; align-items: baseline; }
+.labs-head { padding: 0 0 9px; color: var(--ink-2); font-size: 15px; }
+.labs ol { list-style: none; border-top: 1px solid var(--line-2); }
+.labs li { border-bottom: 1px solid var(--line); }
+.lab { padding: 14px 0; text-decoration: none; }
+.lab strong { font: 600 1.14rem/1.3 var(--display); }
+.lab span { color: var(--ink-2); font-size: 16px; }
+.lab .lab-tools { font: 500 15px/1.5 var(--mono); }
+.lab span:empty::before { content: '–'; }
+.lab:hover strong { color: var(--section); text-decoration: underline; text-decoration-thickness: 2px; }
+@media (max-width: 799px) {
+  .labs-head { display: none; }
+  .lab { display: flex; flex-wrap: wrap; gap: 3px 16px; }
+  .lab strong { flex: 1 0 100%; }
+  .lab span:empty { display: none; }
+}
+
+.topics { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; }
+.topics a { display: block; padding: 12px 18px; border: 1px solid var(--line); border-radius: 5px; background: var(--raise); text-decoration: none; }
+.topics strong { display: block; font: 600 1.1rem/1.35 var(--display); }
+.topics span { color: var(--ink-2); font-size: 15.5px; }
+.topics a:hover { border-color: var(--accent); }
+
+/* 404: the "no connect" cross of a schematic */
+.not-found h1 { max-width: 21ch; font-size: clamp(2rem, 5vw, 3.2rem); }
+.not-found > p { margin-top: 16px; color: var(--ink-2); }
+.not-found > .nc { height: 40px; margin: 0 0 30px; }
+.nc span { position: relative; display: block; width: 150px; height: 4px; top: 18px; background: var(--accent); }
+.nc span::before, .nc span::after { content: ''; position: absolute; right: -19px; top: 0; width: 38px; height: 4px; background: var(--lab); }
+.nc span::before { transform: rotate(45deg); }
+.nc span::after { transform: rotate(-45deg); }
+.not-found-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.not-found > .not-found-links { margin-top: 30px; }

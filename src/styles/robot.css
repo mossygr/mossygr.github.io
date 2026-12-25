@@ -8,7 +8,7 @@
 .robot-guide .tiny{font:600 9.5px system-ui,Arial,sans-serif}
 .robot-guide .tiny:not([fill]){fill:var(--lbls)}
 .robot-guide .chip{font:700 11px ui-monospace,monospace;fill:#bbb}
-.robot-guide .vfy{font:600 10.5px system-ui,Arial,sans-serif;fill:#b26a00}
+.robot-guide .vfy{font:600 10.5px system-ui,Arial,sans-serif}
 .robot-guide .vfy2{font:700 10px system-ui,Arial,sans-serif;fill:#ffe08a}
 .robot-guide .inset{fill:var(--card);stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 4}
 .robot-guide .warnt{fill:var(--warn);font-weight:700}
@@ -16,7 +16,6 @@
 .robot-guide .lblh:not([fill]){fill:var(--lbl)}
 .robot-guide .lbls{font:500 11px system-ui,Arial,sans-serif}
 .robot-guide .lbls:not([fill]){fill:var(--lbls)}
-.robot-guide .lblh.optt,.robot-guide .lbls.optt{fill:#b26a00}
 .robot-guide .wire{cursor:pointer}
 .robot-guide .whalo{fill:none;stroke:var(--halo);stroke-linecap:round;stroke-linejoin:round}
 .robot-guide .wcore{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -38,18 +37,58 @@
 .robot-guide #harness{display:block}
 .robot-guide #harness text{fill:var(--fg)}
 .robot-guide #harness .wire text{fill:inherit}
-/* Technical canvas variables are local; reading typography stays in the portal. */
-.robot-guide{--fg:var(--ink);--mut:var(--muted);--card:var(--bg);--acc:var(--accent);--canvas:var(--surface);--grid:var(--line);--halo:rgba(0,0,0,.38);--lbl:var(--ink);--lbls:var(--muted);--warn:#b72323;--h-box:var(--bg);--h-head:var(--surface-2);--h-wago:#fde9d4;--h-unused:var(--surface);--h-border:#7c8593;min-width:0}
-html[data-theme=dark] .robot-guide{--halo:rgba(170,182,198,.42);--warn:#ffaaa0;--h-wago:#3a2a1a;--h-border:#5b6676}
-.diagram-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:25px 0;background:var(--surface)}
-.robot-guide .viewer{position:relative;height:480px;width:100%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;background:var(--canvas)}
-.robot-guide .viewer.drag{cursor:grabbing}.robot-guide .viewer>svg{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform;display:block}
-.robot-guide .tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:5px;z-index:5}.robot-guide .tools button{width:36px;height:36px;border-radius:5px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:18px;box-shadow:0 2px 5px #0001}.robot-guide .winfo{display:none;position:absolute;left:10px;top:10px;z-index:6;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 32px 10px 12px;max-width:calc(100% - 68px);box-shadow:var(--shadow);font-size:11px;line-height:1.7}.robot-guide .winfo.on{display:block}.robot-guide .winfo .x{position:absolute;right:3px;top:3px;background:none;color:var(--muted);font-size:22px;width:28px;height:28px}.robot-guide .winfo b.n{display:inline-block;min-width:22px;text-align:center;border-radius:4px;margin-right:6px;padding:0 3px}.prose .diagram-caption{margin:0;padding:9px 13px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);line-height:1.6}
-.robot-guide #conn{min-width:780px;color:var(--ink)}.robot-guide #conn th{color:var(--muted)}.robot-guide #conn tbody tr{cursor:pointer}.robot-guide #conn tbody tr:hover{background:var(--surface)}.robot-guide #conn tbody tr.sel{background:var(--accent-soft)}.robot-guide .nb{display:inline-block;min-width:25px;text-align:center;border-radius:5px;background:var(--c);color:#fff;font-weight:700;padding:1px 5px;box-shadow:inset 0 0 0 1px #0004;white-space:nowrap}.robot-guide #conn tr[data-w="20"] .nb,.robot-guide #conn tr[data-w="19"] .nb,.robot-guide #conn tr[data-w="18"] .nb{color:#111}.robot-guide .sw{display:inline-block;width:10px;height:10px;vertical-align:0;margin-right:5px;border-radius:3px;box-shadow:inset 0 0 0 1px #0004}.robot-guide #conn td.note{color:var(--muted);font-size:11px}.robot-guide #conn td.crit{color:var(--warn);font-weight:700}
-@media(max-width:767px){.robot-guide .viewer{height:390px}.robot-guide .winfo{font-size:10px}}@media(prefers-reduced-motion:reduce){.robot-guide *{transition:none!important}}
+/* The diagram uses the colours of the page; the wires keep their real ones. */
+.robot-guide {
+  --fg: var(--ink);
+  --card: var(--bg);
+  --grid: var(--line);
+  --halo: rgb(170 192 182 / 0.42);
+  --lbl: var(--ink);
+  --lbls: var(--ink-2);
+  --warn: var(--lab);
+  --h-box: var(--bg);
+  --h-head: var(--raise);
+  --h-wago: #3a2f16;
+  --h-unused: var(--sink);
+  --h-border: var(--line-2);
+  min-width: 0;
+}
+[data-theme='light'] .robot-guide { --halo: rgb(0 0 0 / 0.38); --h-wago: #fde9d4; }
+.robot-guide .vfy, .robot-guide .lblh.optt, .robot-guide .lbls.optt { fill: var(--build); }
+
+.diagram-card { overflow: hidden; border: 1px solid var(--line-2); border-radius: 6px; background: var(--raise); }
+.viewer-svg { position: relative; width: 100%; height: 500px; overflow: hidden; background: var(--raise); cursor: grab; touch-action: none; user-select: none; }
+.viewer-svg.drag { cursor: grabbing; }
+.viewer-svg > svg { position: absolute; top: 0; left: 0; display: block; max-width: none; transform-origin: 0 0; will-change: transform; }
+.viewer-svg:focus-visible { outline-offset: -4px; }
+.robot-guide .tools { position: absolute; z-index: 5; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; }
+.robot-guide .tools button { width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg); font-size: 20px; line-height: 1; }
+.robot-guide .tools button:hover { border-color: var(--accent); color: var(--accent); }
+.robot-guide .winfo { position: absolute; z-index: 6; top: 12px; left: 12px; display: none; max-width: calc(100% - 86px); padding: 11px 40px 11px 14px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--bg); font-size: 15px; line-height: 1.55; }
+.robot-guide .winfo.on { display: block; }
+.robot-guide .winfo .x { position: absolute; top: 3px; right: 3px; width: 34px; height: 34px; border: 0; background: none; color: var(--ink-2); font-size: 23px; line-height: 1; }
+.robot-guide .winfo b.n { display: inline-block; min-width: 26px; margin-right: 7px; padding: 0 5px; border-radius: 4px; text-align: center; }
+.diagram-caption { padding: 11px 16px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
+
+.robot-guide #conn { min-width: 860px; }
+.robot-guide #conn tbody tr { cursor: pointer; }
+.robot-guide #conn tbody tr:hover { background: var(--raise); }
+.robot-guide #conn tbody tr.sel { background: color-mix(in srgb, var(--accent) 20%, var(--bg)); }
+.robot-guide .nb { display: inline-block; min-width: 30px; padding: 1px 6px; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3); color: #fff; font-weight: 700; text-align: center; white-space: nowrap; }
+.robot-guide .sw { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3); }
+.robot-guide #conn td.note { padding: 11px 16px; border-width: 0; border-radius: 0; background: none; font-size: 15px; }
+.robot-guide #conn td.note::before { content: none; }
+.robot-guide #conn tr + tr td.note { border-top: 1px solid var(--line); }
+.robot-guide #conn td.crit { color: var(--warn); font-weight: 600; }
+.robot-guide #conn tr:is([data-w='18'], [data-w='19'], [data-w='20']) .nb { color: #111; }
+.prose .wire-legend { display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 0; list-style: none; font-size: 16px; }
+.prose .wire-legend li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.wire-colours { display: flex; gap: 4px; }
+.wire-colours i { width: 24px; height: 9px; border-radius: 2px; box-shadow: 0 0 0 1px var(--line-2); }
+.wire-colours .wire-optional { height: 15px; border: 2px dashed var(--build); border-radius: 8px; box-shadow: none; }
+@media (max-width: 767px) { .viewer-svg { height: 410px; } }
+@media (prefers-reduced-motion: reduce) { .robot-guide * { transition: none !important; } }
 
 /* Keep technical wire fills; use readable number foregrounds. */
 .robot-guide #conn tr[data-w="10"] .nb,.robot-guide #conn tr[data-w="11"] .nb,.robot-guide #conn tr[data-w="13"] .nb,.robot-guide #conn tr[data-w="15"] .nb,.robot-guide #conn tr[data-w="21"] .nb,.robot-guide #conn tr[data-w="33"] .nb,.robot-guide #conn tr[data-w="34"] .nb,.robot-guide #conn tr[data-w="35"] .nb,.robot-guide #conn tr[data-w="36"] .nb{color:#111}
 .robot-guide .wtag[data-w="10"] .wtagt,.robot-guide .wtag[data-w="11"] .wtagt,.robot-guide .wtag[data-w="13"] .wtagt,.robot-guide .wtag[data-w="15"] .wtagt,.robot-guide .wtag[data-w="21"] .wtagt,.robot-guide .wtag[data-w="33"] .wtagt,.robot-guide .wtag[data-w="34"] .wtagt,.robot-guide .wtag[data-w="35"] .wtagt,.robot-guide .wtag[data-w="36"] .wtagt{fill:#111}
-
-.prose .table-hint{font-size:12px;color:var(--muted);padding:10px 13px;border-left:2px solid var(--accent);background:var(--surface);border-radius:0 5px 5px 0}

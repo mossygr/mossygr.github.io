@@ -1,0 +1,20 @@
+---
+/** An address from an earlier version of the site. GitHub Pages cannot redirect, so the page does. */
+import { site } from '../config/site';
+interface Props { to: string; lang: string }
+const { to, lang } = Astro.props;
+const target = encodeURI(to);
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8"/>
+  <title>{site.name}</title>
+  <meta name="robots" content="noindex"/>
+  <meta name="color-scheme" content="dark"/>
+  <link rel="canonical" href={new URL(target, site.url).href}/>
+  <meta http-equiv="refresh" content={`0;url=${target}`}/>
+  <style is:inline>html{background:#082219;font:18px system-ui,sans-serif}a{color:#e8b84a}</style>
+</head>
+<body><a href={target}>{lang === 'el' ? 'Η σελίδα άλλαξε διεύθυνση. Συνέχισε εδώ.' : 'This page has moved. Continue here.'}</a></body>
+</html>

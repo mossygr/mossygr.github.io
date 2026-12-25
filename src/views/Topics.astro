@@ -1,0 +1,21 @@
+---
+import { text } from '../config/site';
+import Board from '../layouts/Board.astro';
+import { allDocs, inLanguage, topicHref, topicsOf } from '../lib/content';
+import type { Route } from '../lib/routes';
+
+interface Props { route: Extract<Route, { view: 'topics' }> }
+const { path, alternate, lang, title, description } = Astro.props.route;
+const docs = inLanguage(await allDocs(), lang);
+const topics = topicsOf(docs)
+  .map((name) => ({ name, count: docs.filter((doc) => doc.topics.includes(name)).length }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, lang));
+---
+<Board title={title} description={description} lang={lang} path={path} alternate={alternate}>
+  <div class="wrap page">
+    <header class="page-head"><h1>{title}</h1><p>{description}</p></header>
+    <ul class="topics">
+      {topics.map((topic) => <li><a href={topicHref(topic.name, lang)}><strong>{topic.name}</strong> <span>{text[lang].articles(topic.count)}</span></a></li>)}
+    </ul>
+  </div>
+</Board>

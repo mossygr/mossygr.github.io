@@ -1,6 +1,0 @@
-/* Minimal Amber Terminal — selected design A; one theme, no comparison layers. */
-@import '../design/tokens.css';
-@import '../design/primitives.css';
-@import '../design/layout.css';
-@import '../design/prose.css';
-@import '../design/home.css';

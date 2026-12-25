@@ -1,0 +1,28 @@
+---
+/** What each wire colour of the diagram carries. The colours come from the list of wires. */
+import { wireData } from '../../lib/robot';
+import '../../styles/robot.css';
+
+interface Props { lang: 'el' | 'en' }
+const { lang } = Astro.props;
+const wires = wireData(lang);
+const en = lang === 'en';
+// One wire of each colour, by its number in the diagram.
+const rows = [
+  { wires: [1], carries: en ? '+11.1V battery (0.5mm²)' : '+11.1V μπαταρίας (0.5mm²)' },
+  { wires: [6], carries: 'GND' },
+  { wires: [10], carries: '+5V' },
+  { wires: [25], carries: en ? 'motors' : 'μοτέρ' },
+  { wires: [22], carries: en ? 'audio' : 'ήχος' },
+  { wires: [17, 18, 19, 20, 21], carries: en ? 'signals (Dupont)' : 'σήματα (Dupont)' },
+].map(({ wires: numbers, carries }) => ({ carries, colours: numbers.map((number) => wires[number]) }));
+---
+<ul class="wire-legend">
+  {rows.map(({ colours, carries }) => (
+    <li>
+      <span class="wire-colours">{colours.map((wire) => <i style={`background:${wire.hex}`} title={wire.c}></i>)}</span>
+      <span class="sr-only">{colours.map((wire) => wire.c).join(', ')}: </span>{carries}
+    </li>
+  ))}
+  <li><span class="wire-colours"><i class="wire-optional"></i></span>{en ? 'optional, recommended' : 'προαιρετικό, συνιστάται'}</li>
+</ul>

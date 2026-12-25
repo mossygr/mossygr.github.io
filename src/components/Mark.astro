@@ -1,0 +1,10 @@
+---
+/** The mark of the site: a small chip. The same drawing is in public/favicon.svg. */
+interface Props { size?: number }
+const { size = 26 } = Astro.props;
+---
+<svg class="mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <path class="mark-legs" d="M1 8h6M1 16h6M1 24h6M25 8h6M25 16h6M25 24h6" stroke-width="3"/>
+  <path class="mark-body" d="M7 3h6a3 3 0 0 0 6 0h6v26H7z"/>
+  <circle class="mark-dot" cx="11.5" cy="24" r="1.8"/>
+</svg>

@@ -1,0 +1,26 @@
+---
+/** Articles with picture, description and date. */
+import { sections, text, type Language } from '../config/site';
+import { formatDate, type Doc } from '../lib/content';
+interface Props { docs: Doc[]; lang: Language; heading?: 'h2' | 'h3'; showSection?: boolean }
+const { docs, lang, heading: Heading = 'h2', showSection = true } = Astro.props;
+const t = text[lang];
+---
+<ol class="rows">
+  {docs.map((doc) => (
+    <li>
+      <a class="row" href={doc.href} data-section={doc.data.section}>
+        {doc.data.image && <span class="row-picture"><img src={doc.data.image.path} alt="" loading="lazy" decoding="async"/></span>}
+        <span class="row-text">
+          <Heading>{doc.data.title}</Heading>
+          <span class="row-description">{doc.data.description}</span>
+          <span class="row-facts">
+            {showSection && <span class="row-section">{sections[doc.data.section][lang].one}</span>}
+            <time datetime={doc.data.date.toISOString()}>{formatDate(doc.data.date, lang)}</time>
+            <span>{t.minutes(doc.minutes)}</span>
+          </span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ol>

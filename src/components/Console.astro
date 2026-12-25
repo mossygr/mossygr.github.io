@@ -1,0 +1,15 @@
+---
+import { text, type Language } from '../config/site';
+interface Props { lang: Language; id: string }
+const { lang, id } = Astro.props;
+const t = text[lang];
+---
+<div class="console" data-console>
+  <label class="console-line">
+    <span class="console-prompt" aria-hidden="true">m0ss1:~$</span>
+    <span class="sr-only">{t.search}</span>
+    <input id={id} type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={t.searchHint} data-empty={t.searchEmpty} data-error={t.searchError}/>
+  </label>
+  <p class="console-status" role="status" aria-live="polite"></p>
+  <ol class="console-rows"></ol>
+</div>

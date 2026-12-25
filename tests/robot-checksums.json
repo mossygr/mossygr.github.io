@@ -1,0 +1,7 @@
+{
+  "src/data/robot/pict.svg": "9248bcddde4190bc2551346d7194493b5f7b7bf4ec237ae8db287dcbe3e323da",
+  "src/data/robot/harness.svg": "ab21f8c6f7202c0647fcd85b44964f469ab46d49ec5287f07fa1676665f22318",
+  "src/data/robot/connections.html": "810ace8a90a92a34e5be014fb5d7cb7047d77672f4a9252c691e9bc7cfe20e67",
+  "src/data/robot/wires.json": "3917faac45aee9fed5d8527fd71642cd1619c28a1bbd2c4cd8593205709afce9",
+  "public/assets/robot/robot_firmware.zip": "b7bccb14294d3619376ee4825dbc9c87bd5a7d33623e49e639f6a2197f718913"
+}

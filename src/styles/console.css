@@ -1,0 +1,29 @@
+.console-dialog { width: min(760px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 40px)); margin: max(12px, 9vh) auto auto; padding: 0; overflow: hidden; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 90px rgb(0 0 0 / 0.55); }
+.console-dialog[open] { display: flex; flex-direction: column; }
+.console-dialog::backdrop { background: rgb(2 12 8 / 0.72); }
+.console-dialog .console { display: flex; flex-direction: column; min-height: 0; }
+.console-line { display: flex; align-items: center; gap: 12px; padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--sink); }
+.console-prompt { color: var(--accent); font: 500 16px/1 var(--mono); }
+.console-line input { flex: 1; min-width: 0; height: 60px; border: 0; outline: none; background: none; font: 500 17px/1 var(--mono); caret-color: var(--accent); }
+.console-line input::placeholder { color: var(--ink-2); opacity: 1; }
+.console-line:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+.console-status:not(:empty) { padding: 22px 20px; color: var(--ink-2); }
+.console-rows { overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.console-rows li + li { border-top: 1px solid var(--line); }
+.console-row { display: block; width: 100%; padding: 13px 18px; border: 0; background: none; text-align: left; text-decoration: none; }
+.console-row strong { color: var(--section, var(--accent)); font: 600 17px/1.35 var(--display); }
+.console-row.is-command strong { font: 600 16px/1.5 var(--mono); }
+.console-tag { color: var(--ink-2); font-size: 15px; }
+.console-tag::before { content: '· '; }
+.console-detail { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.console-detail mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.console-row:hover, .console-row:focus-visible { outline: none; background: var(--raise); box-shadow: inset 4px 0 0 var(--section, var(--accent)); }
+.console-keys { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 10px 8px 18px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 15px; }
+.console-keys button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: none; }
+.page .console { border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+@media (max-width: 599px) {
+  .console-keys span { display: none; }
+  .console-keys { justify-content: flex-end; }
+  .console-line { padding-inline: 14px; }
+}
+@media (hover: none) { .console-keys span { visibility: hidden; } }

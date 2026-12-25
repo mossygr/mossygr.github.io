@@ -1,35 +1,27 @@
+import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
-// Run against a fresh production build, or an explicitly supplied preview URL.
-const external = process.env.PLAYWRIGHT_BASE_URL;
-const baseURL = external || 'http://127.0.0.1:4321';
+// Tests the built site. Set PLAYWRIGHT_BASE_URL to use a preview that is already running.
+const running = process.env.PLAYWRIGHT_BASE_URL;
+const installed = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ?? '/usr/bin/chromium';
+
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/portal.spec.ts',
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  testMatch: '*.spec.ts',
+  timeout: 45_000,
   fullyParallel: true,
   workers: 2,
-  retries: process.env.CI ? 1 : 0,
-  outputDir: 'test-results/portal',
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  reporter: 'list',
   use: {
-    browserName: 'chromium',
-    baseURL,
-    // Initialize only the new context, so reloads still verify the actual saved choice.
-    storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: 'm0ss1-amber-theme', value: 'light' }] }] },
-    colorScheme: 'light',
+    baseURL: running ?? 'http://127.0.0.1:4321',
     permissions: ['clipboard-read', 'clipboard-write'],
     screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
-    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
-      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {},
+    // Prefer the browser of the system, so that nothing has to be downloaded.
+    launchOptions: existsSync(installed) ? { executablePath: installed } : {},
   },
-  webServer: external ? undefined : {
-    command: 'npm run build && npm run preview -- --port 4321 --ignore-lock',
-    env: { ASTRO_TELEMETRY_DISABLED: '1' },
+  webServer: running ? undefined : {
+    command: 'npm run preview -- --port 4321 --ignore-lock',
     url: 'http://127.0.0.1:4321',
-    reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 60_000,
   },
 });
