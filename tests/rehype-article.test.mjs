@@ -30,6 +30,21 @@ test('pictures become figures with their real size', async () => {
   assert.equal(second.children.length, 1);
 });
 
+test('numbered evidence can be linked to', async () => {
+  const [figure] = await run(element('p', {}, element('img', { src: 'https://example.com/a.png', alt: 'List', title: 'Απόδειξη 4. Η λίστα.' })));
+  assert.equal(figure.properties.id, 'evidence-4');
+  const [label, rest] = figure.children[1].children;
+  assert.equal(label.children[0].value + rest.value, 'Απόδειξη 4. Η λίστα.');
+});
+
+test('a paragraph that opens with a sign becomes a step', async () => {
+  const [ask, yes, no, plain] = await run(...['[?] Γιατί;', '[+] Ναι.', '[-] Όχι.', 'Το [?] στη μέση.'].map((value) => element('p', {}, text(value))));
+  assert.deepEqual([ask, yes, no].map((node) => node.properties.className[1]), ['step-ask', 'step-yes', 'step-no']);
+  assert.equal(ask.children[0].properties.ariaLabel, 'Υπόθεση:');
+  assert.equal(ask.children[2].value, 'Γιατί;');
+  assert.equal(plain.properties.className, undefined);
+});
+
 test('a picture inside a sentence stays there', async () => {
   const [paragraph] = await run(element('p', {}, text('Πάτα '), element('img', { src: '/assets/a.png', alt: 'OK' })));
   assert.equal(paragraph.tagName, 'p');

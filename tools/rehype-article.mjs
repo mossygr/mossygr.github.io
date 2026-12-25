@@ -1,14 +1,20 @@
 /**
  * Turns what Markdown produces into the parts the pages are built from:
  * code with a title and a copy button, pictures as figures, tables that scroll,
- * and notes (quotes) whose opening bold words are their title.
+ * notes (quotes) whose opening bold words are their title, and the steps of a write-up:
+ * a paragraph that opens with [?], [+] or [-], and a caption that opens with "Evidence 3.".
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
 const LANGUAGES = { shell: 'Terminal', bash: 'Terminal', terminal: 'Terminal', shellscript: 'Terminal', cmd: 'Windows', bat: 'Windows', powershell: 'PowerShell', python: 'Python', cpp: 'C++', ini: 'INI', json: 'JSON', yaml: 'YAML', text: { el: 'Κείμενο', en: 'Text' }, plaintext: { el: 'Κείμενο', en: 'Text' } };
-const WORDS = { el: { copy: 'Αντιγραφή', table: 'Πίνακας' }, en: { copy: 'Copy', table: 'Table' } };
+const WORDS = {
+  el: { copy: 'Αντιγραφή', table: 'Πίνακας', signs: { '?': 'Υπόθεση', '+': 'Επιβεβαιώθηκε', '-': 'Δεν δούλεψε' } },
+  en: { copy: 'Copy', table: 'Table', signs: { '?': 'Hypothesis', '+': 'Confirmed', '-': 'Did not work' } },
+};
+const SIGNS = { '?': 'ask', '+': 'yes', '-': 'no' };
+const EVIDENCE = /^(?:Απόδειξη|Evidence) (\d+)\. /;
 
 const element = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
 const textNode = (value) => ({ type: 'text', value });
@@ -38,7 +44,10 @@ export default function rehypeArticle() {
       const { title, ...properties } = image.properties;
       image.properties = { ...properties, loading: 'lazy', decoding: 'async' };
       const link = element('a', { href: image.properties.src }, [image]);
-      return element('figure', {}, title ? [link, element('figcaption', {}, [textNode(title)])] : [link]);
+      if (!title) return element('figure', {}, [link]);
+      const [label, number] = title.match(EVIDENCE) ?? [];
+      const caption = label ? [element('b', {}, [textNode(label.trim())]), textNode(` ${title.slice(label.length)}`)] : [textNode(title)];
+      return element('figure', number ? { id: `evidence-${number}` } : {}, [link, element('figcaption', {}, caption)]);
     };
 
     const noteTitle = (quote) => {
@@ -50,6 +59,15 @@ export default function rehypeArticle() {
       if (next?.type === 'text') next.value = next.value.trimStart();
     };
 
+    const step = (paragraph) => {
+      const first = paragraph.children[0];
+      const [opening, sign] = (first?.type === 'text' && first.value.match(/^\[([?+-])\] /)) || [];
+      if (!sign) return;
+      first.value = first.value.slice(opening.length);
+      paragraph.properties = { ...paragraph.properties, className: ['step', `step-${SIGNS[sign]}`] };
+      paragraph.children.unshift(element('span', { className: ['step-sign'], role: 'img', ariaLabel: `${words.signs[sign]}:` }, [textNode(`[${sign}]`)]), textNode(' '));
+    };
+
     (function walk(parent) {
       parent.children = parent.children.flatMap((node) => {
         if (node.type !== 'element') { if (node.children) walk(node); return [node]; }
@@ -59,6 +77,7 @@ export default function rehypeArticle() {
           return node.children.filter(isImage).map(picture);
         }
         if (node.tagName === 'blockquote') noteTitle(node);
+        if (node.tagName === 'p') step(node);
         walk(node);
         return [node];
       });

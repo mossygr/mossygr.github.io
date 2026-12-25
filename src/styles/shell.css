@@ -43,8 +43,6 @@
 .footer nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .footer nav a:hover { color: var(--ink); }
 .footer .wrap > :last-child { margin-left: auto; }
-.fingers { height: 34px; background: repeating-linear-gradient(90deg, var(--accent) 0 15px, transparent 15px 23px) center / auto 100%; }
-[data-theme='light'] .fingers { height: 14px; background: repeating-linear-gradient(90deg, var(--chip-edge) 0 1px, transparent 1px 92px); border-top: 1px solid var(--chip-edge); }
 @media (max-width: 699px) {
   .footer { margin-top: 72px; }
   .footer .wrap > :last-child { margin-left: 0; }
