@@ -4,14 +4,14 @@ short: "Juice Shop: logs"
 description: "Log analysis στο access log του Juice Shop μετά το pentest: τι φαίνεται, τι λείπει, γιατί λείπει και πώς κλείνει το blind spot."
 section: lab
 date: "2026-12-25T19:00:00+02:00"
-tags: [Blue team]
+tags: [Web]
 image:
   path: /assets/img/juice-shop-logs/order.webp
   alt: "Το /ftp δηλώνεται στη γραμμή 307 και ο logger στη 372"
 lab:
   platform: OWASP Juice Shop
   kind: download
-  topic: Web
+  topic: Blue team
   tools: [grep, awk, access.log]
 ---
 

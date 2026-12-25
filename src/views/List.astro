@@ -19,7 +19,7 @@ const years = [...new Set(docs.map((doc) => doc.data.date.getUTCFullYear()))];
   <div class="wrap page">
     <header class="page-head"><h1>{title}</h1><p>{description}</p></header>
     <Terminal path={folder}>
-      <Prompt command={section === 'lab' ? 'column -t labs.tsv' : all ? 'ls -lhtR' : 'ls -lht'} path={folder}/>
+      <Prompt command={section === 'lab' ? 'ls *' : all ? 'ls -lhtR' : 'ls -lht'} path={folder}/>
       <p class="listing-total line">{t.articles(docs.length)}</p>
       {all
         ? years.map((year) => <><h2 class="listing-year line">./{year}:</h2><Listing docs={docs.filter((doc) => doc.data.date.getUTCFullYear() === year)} lang={lang} label={String(year)}/></>)

@@ -4,14 +4,14 @@ short: "Juice Shop: logs"
 description: "Log analysis of the Juice Shop access log after the pentest: what shows, what is missing, why it is missing and how to close the blind spot."
 section: lab
 date: "2026-12-25T19:00:00+02:00"
-tags: [Blue team]
+tags: [Web]
 image:
   path: /assets/img/juice-shop-logs/order.webp
   alt: "/ftp is registered on line 307 and the logger on line 372"
 lab:
   platform: OWASP Juice Shop
   kind: download
-  topic: Web
+  topic: Blue team
   tools: [grep, awk, access.log]
 ---
 

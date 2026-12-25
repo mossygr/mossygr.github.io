@@ -44,16 +44,21 @@
   .entry-about { grid-column: 1 / -1; padding: 3px 0 4px; }
 }
 
-/* Labs, as columns */
-.labs { --columns: minmax(0, 2.3fr) minmax(0, 1.2fr) minmax(0, 2.2fr) minmax(0, 1.6fr) 5ch; margin-top: 8px; font: 500 15.5px/1.5 var(--mono); }
-.labs-head, .lab { display: grid; grid-template-columns: var(--columns); gap: 0 2ch; align-items: baseline; }
-.labs-head { padding-bottom: 5px; color: var(--phosphor); }
+/* Labs by category, as columns */
+.lab-index { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 12px; font: 500 15.5px/1.5 var(--mono); }
+.lab-index a { padding: 5px 12px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--ink); text-decoration: none; }
+.lab-index a:hover { border-color: var(--lab); }
+.lab-index span { color: var(--ink-2); }
+.labs { font: 500 15.5px/1.5 var(--mono); }
+.lab-group { margin: 30px 0 4px; color: var(--phosphor); font: 600 17px/1.5 var(--mono); scroll-margin-top: 90px; }
+.lab-group span { margin-left: 1ch; color: var(--ink-2); font: 400 16px/1.5 var(--body); }
+.lab { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 2.4fr) minmax(0, 1.6fr) 5ch; gap: 0 2ch; align-items: baseline; }
 .labs ol { list-style: none; }
 .lab { padding: 5px 0; color: var(--ink-2); text-decoration: none; }
 .lab strong { color: var(--section); }
 .lab span:empty::before { content: '-'; }
 @media (max-width: 799px) {
-  .labs-head { display: none; }
+  .lab-index a { padding-block: 9px; }
   .lab { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 9px 0; font-size: 15px; }
   .lab strong { flex: 1 0 100%; font-size: 16.5px; }
   .lab span:empty { display: none; }

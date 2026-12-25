@@ -30,6 +30,19 @@ export const sections = {
 export type Section = keyof typeof sections;
 export const sectionKeys = Object.keys(sections) as Section[];
 
+/** The categories of the labs page, in its order. One without a lab stays off the page until its first one. */
+export const labTopics = {
+  Web: { el: 'εφαρμογές, sites και API', en: 'applications, sites and APIs' },
+  Network: { el: 'services, shares και πρωτόκολλα', en: 'services, shares and protocols' },
+  Linux: { el: 'machines με Linux', en: 'Linux machines' },
+  Windows: { el: 'machines με Windows', en: 'Windows machines' },
+  Crypto: { el: 'κρυπτογραφία και κωδικοποιήσεις', en: 'cryptography and encodings' },
+  Reversing: { el: 'ανάλυση εκτελέσιμων', en: 'taking binaries apart' },
+  'Blue team': { el: 'logs, forensics και detection', en: 'logs, forensics and detection' },
+} as const;
+export type LabTopic = keyof typeof labTopics;
+export const labTopicKeys = Object.keys(labTopics) as [LabTopic, ...LabTopic[]];
+
 const el = {
   locale: 'el-GR',
   tagline: 'Hardware, Linux και ασφάλεια, βήμα βήμα',
@@ -68,9 +81,8 @@ const el = {
   date: 'Ημερομηνία',
   reading: 'Διάβασμα',
   platform: 'Πλατφόρμα',
-  topic: 'Θέμα',
+  categories: 'Κατηγορίες',
   tools: 'Εργαλεία',
-  year: 'Έτος',
   previous: 'Προηγούμενο',
   next: 'Επόμενο',
   open: 'Άνοιξε τον οδηγό',
@@ -125,9 +137,8 @@ const en: typeof el = {
   date: 'Date',
   reading: 'Reading time',
   platform: 'Platform',
-  topic: 'Topic',
+  categories: 'Categories',
   tools: 'Tools',
-  year: 'Year',
   previous: 'Previous',
   next: 'Next',
   open: 'Open the guide',

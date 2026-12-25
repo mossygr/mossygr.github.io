@@ -1,24 +1,33 @@
 ---
-/** The labs as a table: what each one is about and which tools it uses. */
-import { text, type Language } from '../config/site';
-import type { Doc } from '../lib/content';
+/** The labs by category, each one with the tools it uses. */
+import { labTopicKeys, labTopics, text, type Language } from '../config/site';
+import { slug, type Doc } from '../lib/content';
 interface Props { docs: Doc[]; lang: Language }
 const { docs, lang } = Astro.props;
 const t = text[lang];
+const groups = labTopicKeys
+  .map((topic) => ({ topic, id: slug(topic), labs: docs.filter(({ data }) => data.lab?.topic === topic) }))
+  .filter(({ labs }) => labs.length);
 ---
+<nav class="lab-index line" aria-label={t.categories}>
+  {groups.map(({ topic, id, labs }) => <a href={`#${id}`}>{topic} <span>{labs.length}</span></a>)}
+</nav>
 <div class="labs">
-  <p class="labs-head line" aria-hidden="true"><span>Lab</span><span>{t.topic}</span><span>{t.tools}</span><span>{t.platform}</span><span>{t.year}</span></p>
-  <ol>
-    {docs.map(({ href, name, data }) => data.lab && (
-      <li class="line">
-        <a class="lab" href={href} data-section="lab">
-          <strong>{name}</strong>
-          <span class="lab-topic">{data.lab.topic}</span>
-          <span class="lab-tools">{data.lab.tools.join(', ')}</span>
-          <span class="lab-platform">{data.lab.platform}</span>
-          <span class="lab-year">{data.date.getUTCFullYear()}</span>
-        </a>
-      </li>
-    ))}
-  </ol>
+  {groups.map(({ id, topic, labs }) => (
+    <section aria-labelledby={id}>
+      <h2 class="lab-group line" id={id}>{topic} <span>{labTopics[topic][lang]}</span></h2>
+      <ol>
+        {labs.map(({ href, name, data }) => data.lab && (
+          <li class="line">
+            <a class="lab" href={href} data-section="lab">
+              <strong>{name}</strong>
+              <span class="lab-tools">{data.lab.tools.join(', ')}</span>
+              <span class="lab-platform">{data.lab.platform}</span>
+              <span class="lab-year">{data.date.getUTCFullYear()}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
 </div>

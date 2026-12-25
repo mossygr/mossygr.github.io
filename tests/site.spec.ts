@@ -116,6 +116,26 @@ test('the terminal plays back once, and a key shows everything at once', async (
   expect(await hidden()).toBe(0);
 });
 
+test('the labs page has every lab once, under its own category', async ({ page }) => {
+  for (const lang of ['el', 'en']) {
+    const folder = `src/content/docs/${lang}`;
+    const topics = readdirSync(folder).map((file) => readFileSync(`${folder}/${file}`, 'utf8'))
+      .filter((article) => /^section: lab$/m.test(article) && !/^draft: true$/m.test(article))
+      .map((article) => article.match(/^ {2}topic: (.+)$/m)![1]);
+    await page.goto(lang === 'en' ? '/en/labs/' : '/labs/');
+    const links = await page.locator('.lab').evaluateAll((all) => all.map((link) => link.getAttribute('href')));
+    expect(new Set(links).size).toBe(topics.length);
+    expect(links).toHaveLength(topics.length);
+    const jumps = page.locator('.lab-index a');
+    await expect(jumps).toHaveCount(new Set(topics).size);
+    for (const jump of await jumps.all()) {
+      const [, topic, count] = (await jump.innerText()).match(/^(.+) (\d+)$/)!;
+      expect(topics.filter((name) => name === topic)).toHaveLength(Number(count));
+      await expect(page.locator(`section[aria-labelledby="${(await jump.getAttribute('href'))!.slice(1)}"] .lab`)).toHaveCount(Number(count));
+    }
+  }
+});
+
 test('hints and solutions of a lab stay closed until they are asked for', async ({ page }) => {
   await page.goto('/posts/juice-shop/');
   const parts = page.locator('.prose details');
