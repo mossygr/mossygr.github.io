@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { labTopicKeys } from './config/site';
 
 /**
  * One file per article and language: src/content/docs/el/<name>.md and, once it
@@ -32,7 +33,8 @@ const docs = defineCollection({
           platform: z.string(),
           /** `download` is a lab the reader runs on their own computer. */
           kind: z.enum(['machine', 'challenge', 'room', 'download']),
-          topic: z.string(),
+          /** The category on the labs page; the list is in src/config/site.ts. */
+          topic: z.enum(labTopicKeys),
           tools: z.array(z.string()).default([]),
           partial: z.boolean().default(false),
         })
