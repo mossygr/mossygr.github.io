@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -161,10 +162,12 @@ test('the console understands its commands', async ({ page }) => {
     await page.locator('#console input').fill(command);
   };
   const rows = page.locator('#console .console-row');
+  const folder = 'src/content/docs/el';
+  const articles = readdirSync(folder).map((file) => readFileSync(`${folder}/${file}`, 'utf8')).filter((article) => !/^draft: true$/m.test(article));
   await run('ls labs');
-  await expect(rows).toHaveCount(11);
+  await expect(rows).toHaveCount(articles.filter((article) => /^section: lab$/m.test(article)).length);
   await run('ls');
-  await expect(rows).toHaveCount(15);
+  await expect(rows).toHaveCount(articles.length);
   await run('help');
   await rows.filter({ hasText: 'ls guides' }).click();
   await expect(page.locator('#console input')).toHaveValue('ls guides');
