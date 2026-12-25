@@ -1,129 +1,179 @@
 ---
-title: "Juice Shop: the report, from recon to the fix"
+title: "Juice Shop: a pentest report with evidence at every step"
 short: "Juice Shop: report"
-description: "A write-up of three Juice Shop findings: what I noticed, what I suspected, which tool I took and why, what did not work and how to fix it."
+description: "A black-box test of OWASP Juice Shop. Every step has a hypothesis, a command, a screenshot and the conclusion that leads to the next one."
 section: lab
 date: "2026-12-25T18:00:00+02:00"
 tags: [Methodology]
 image:
-  path: /assets/img/juice-shop/ftp.webp
-  alt: "The list of files in the ftp folder, the most serious finding"
+  path: /assets/img/juice-shop-report/listing.webp
+  alt: "The directory listing at /ftp/, the most serious finding"
 lab:
   platform: OWASP Juice Shop
   kind: download
   topic: Web
-  tools: [DevTools, WSTG, CVSS]
+  tools: [curl, grep, DevTools]
 ---
 
 | | |
 |---|---|
-| **Target** | OWASP Juice Shop 20.5.0, local copy on a Raspberry Pi |
-| **Scope** | Only `localhost:3000` |
-| **Type** | Black-box, without an account and without automated scanning |
-| **Methodology** | Recon → Mapping → Discovery → Exploitation → Reporting |
+| **Target** | OWASP Juice Shop 20.5.0, local instance on a Raspberry Pi |
+| **Scope** | `localhost:3000` |
+| **Approach** | Black-box, unauthenticated, no automated scanning |
+| **Standards** | OWASP WSTG 4.2, CVSS 3.1 |
 | **Findings** | 1 High, 1 Medium, 1 Informational |
 
-The most serious one: anyone can read internal company documents without logging in. The shop also stores reviews with a rating it should never accept.
+**Executive summary.** An unauthenticated user can read confidential company documents, because `/ftp/` has directory listing enabled. The feedback API stores an out-of-range rating, because validation happens only on the client side.
 
-> **Contains the solutions.** If you want to find them yourself, start with the [first guide](/en/posts/juice-shop/). It also has every step, one by one.
+> **Spoilers.** This report contains the solutions. To play it yourself first, start with the [first guide](/en/posts/juice-shop/).
+
+Every step is written the way it happened: `[?]` the hypothesis, `[+]` what the evidence confirmed, `[-]` what did not work.
 
 ## Recon {#recon}
 
-I open the shop as a customer and touch nothing. First I want to understand what is in front of me.
+I open the application as an ordinary user, to see how it behaves before I send any request of my own.
 
-![The Juice Shop home page with its welcome message](/assets/img/juice-shop/start.webp "The target, as a visitor sees it.")
+![The Juice Shop home page, with the URL and the Apple Juice product marked](/assets/img/juice-shop-report/start.webp "Evidence 1. The URL has a fragment, and the first product is Apple Juice.")
 
-The addresses look like `/#/about` and the elements of the page say `_ngcontent`. This is Angular, so a **single-page application**: the browser downloads the whole application once and then changes screens by itself.
+[+] The URL is `/#/`. Whatever follows the `#` is a fragment and never leaves with the HTTP request, so the server is not doing the routing.
 
-That also decides the first tool. The code is already in my browser, so **DevTools** are enough and I do not send a single extra request. Nmap would show me open ports, but the scope is one port that I already know.
+[?] This looks like a **single-page application** with client-side rendering. If so, the raw HTML will not contain a single product. I check with `curl`, which gives me the response before any JavaScript runs.
 
-## Mapping {#mapping}
+```bash
+curl -s localhost:3000 | grep -c 'Apple Juice'
+curl -s localhost:3000 | grep -o '<script src="[^"]*"'
+```
 
-I write down the **attack surface**: the places where the application gives me something or accepts something from me. Next to each one, what I suspect.
+![grep finds Apple Juice zero times and then lists three scripts](/assets/img/juice-shop-report/html.webp "Evidence 2. Zero matches for the product, three scripts.")
 
-| Place | What I see | Hypothesis |
-|---|---|---|
-| `main.js` | The whole application in one file | It also holds pages that no menu shows |
-| <code>/ftp/<wbr>legal.md</code> | The terms of use, linked from About Us | The server shows the rest of the folder too |
-| Customer Feedback | Submit stays grey without stars | Only the page knows the rule |
+[+] The product I see in the browser is not in the response. SPA confirmed: the UI is built client-side, and the main bundle is `main.js`. That is where I look first.
 
-I take them from the quietest to the most intrusive. The first sends nothing to the server, the second only reads, the third writes to its database.
+## JS-01: Hidden route in the bundle {#js-01}
 
-## JS-01: a page nobody links to {#js-01}
+Juice Shop has a Score Board with all its challenges. The navigation does not show it:
 
-The shop has a table with all its missions, the Score Board, but no menu leads there.
+![The application menu, without any entry for the Score Board](/assets/img/juice-shop-report/menu.webp "Evidence 3. No link to a Score Board. The menu also gives me the version, 20.5.0.")
 
-The usual move here is **content discovery** with a list of names. I skip it, because in this application it would not find the page: whatever comes after the `#` stays in the browser and never reaches the server. I search for the name inside `main.js`.
+[?] In an SPA the routes are declared in the client-side router, so the path must be hardcoded in `main.js` whether a link exists or not. Content discovery with `ffuf` or `gobuster` is pointless here: the fragment never reaches the server.
 
-![The search finds score-board inside main.js](/assets/img/juice-shop/search.webp "Seven lines. The first one also has the address.")
+I do static analysis on the bundle. I start with a route I know exists, `about`, to see the syntax it is declared with, and then search for the unknown one with the same pattern.
 
-The address is there and the page opens. The hypothesis holds, but I do not inflate it: I found an address, not anybody’s data.
+```bash
+curl -s localhost:3000/main.js -o main.js
+grep -o 'path:.about.' main.js
+grep -o 'path:.score[^,]*' main.js
+```
+
+![grep finds the about route first and then score-board](/assets/img/juice-shop-report/routes.webp "Evidence 4. The known route gives the pattern, and the pattern gives score-board.")
+
+[+] The route is `score-board`. I request it directly, at `/#/score-board`.
+
+![The Score Board, open, with the message that the challenge is solved](/assets/img/juice-shop-report/score-board.webp "Evidence 5. The route loads without authentication.")
+
+[+] Forced browsing to an unlinked route. It exposes functionality, not user data, so the severity stays Informational.
 
 | JS-01 | Informational, CVSS 0.0 |
 |---|---|
-| **Category** | <span class="id">WSTG-INFO-05</span>, <span class="id">CWE-425</span> |
-| **Impact** | None directly. If the page held admin data, it would rise a lot |
-| **Fix** | The server checks permissions for everything that is not public |
-| **Retest** | Without permission the data does not arrive, even with a known address |
+| **Classification** | <span class="id">WSTG-INFO-05</span>, <span class="id">CWE-425</span> |
+| **Evidence** | [3](#evidence-3), [4](#evidence-4), [5](#evidence-5) |
+| **Impact** | None directly. On an admin route without server-side authorization it would be High |
+| **Remediation** | Authorization in the API for anything that is not public. A missing link is not access control |
+| **Retest** | Without a session, the API returns `401` or `403` for non-public data |
 
-## JS-02: the folder that was left open {#js-02}
+## JS-02: Directory listing with confidential documents {#js-02}
 
-The terms of use open from `/ftp/legal.md`. A public text inside a folder called `ftp` is odd, so I want to see whether the server shows the rest as well.
+From the same menu I open About Us and hover over the link to the terms of use.
 
-The **browser** is enough, because it is a single request. I would use a scanner if I had no lead at all and the scope allowed it.
+![The About Us page, with the terms of use link and its address in the status bar](/assets/img/juice-shop-report/about.webp "Evidence 6. The status bar shows the real path of the link.")
 
-![The list of files in the ftp folder](/assets/img/juice-shop/ftp.webp "The list opens without logging in.")
+[+] The link goes to `/ftp/legal.md`. There is no `#`, so this is not a route of the SPA. It is a static file served by the server.
 
-I have a **directory listing**. On its own that would be a moderate finding. How serious it is depends on what is inside, and `acquisitions.md` does not sound like something written for customers.
+[?] If the server serves the whole directory, `/ftp/` may have directory listing enabled. I request the parent directory and, as a baseline, a path that certainly does not exist.
 
-![acquisitions.md says that the document is confidential](/assets/img/juice-shop/document.webp "Acquisition plans, marked “confidential”.")
+```bash
+curl -sI localhost:3000/ftp/ | head -n 1
+curl -sI localhost:3000/nothing-here | head -n 1
+curl -s localhost:3000/nothing-here | grep -o '<title>.*</title>'
+```
 
-I stop here. One document is enough for a **proof of concept**. In a real test I list the other visible files in the report, but I do not read them.
+![Both requests return 200 OK, and the missing path has the title of the shop](/assets/img/juice-shop-report/baseline.webp "Evidence 7. Same status code for a path that does not exist.")
+
+[-] Both return `200 OK`. The `title` shows why: for any unknown path the server falls back to the SPA’s `index.html`. A status code proves nothing here, and a scanner that looks only at that would report false positives. I need the response body.
+
+![The directory listing of /ftp/ with all its files](/assets/img/juice-shop-report/listing.webp "Evidence 8. The body is a directory listing, not index.html.")
+
+[+] Directory listing without authentication. Next to `legal.md` there are backups and internal documents.
+
+[?] On its own, the listing is information disclosure. The content decides the severity, and `acquisitions.md` sounds business-sensitive. One file is enough for a PoC.
+
+```bash
+curl -s localhost:3000/ftp/acquisitions.md | head -n 5
+```
+
+![The first lines of acquisitions.md, with the note that it is confidential](/assets/img/juice-shop-report/document.webp "Evidence 9. A confidential document in an unauthenticated request.")
+
+[+] “This document is confidential! Do not distribute!” The impact is proven and I stop here. In a real engagement I list the remaining filenames in the report, I do not download the files.
 
 | JS-02 | High, CVSS 7.5 |
 |---|---|
-| **Category** | <span class="id">WSTG-CONF-04</span>, <span class="id">CWE-548</span> |
+| **Classification** | <span class="id">WSTG-CONF-04</span>, <span class="id">CWE-548</span> |
 | **Vector** | <code>AV:N/AC:L/PR:N/UI:N/<wbr>S:U/C:H/I:N/A:N</code> |
-| **Impact** | Business plans leak to anyone who types the address |
-| **Fix** | Internal files move out of the public folder and the listing is turned off |
-| **Retest** | Neither the list nor the document opens, even with its full address. The terms of use still do |
+| **Evidence** | [6](#evidence-6), [7](#evidence-7), [8](#evidence-8), [9](#evidence-9) |
+| **Impact** | Acquisition plans leak to anyone with network access to the application |
+| **Remediation** | Move internal files out of the web root and disable directory listing |
+| **Retest** | The listing and a direct request for `acquisitions.md` are refused. Regression: `legal.md` still opens |
 
-## JS-03: zero stars {#js-03}
+## JS-03: Client-side validation bypass {#js-03}
 
-The form accepts a rating from 1 to 5 and keeps **Submit** closed until I choose one. The rule certainly exists in the page. I want to know whether it also exists on the server.
+The Customer Feedback form accepts a rating from 1 to 5. I fill in the comment and the CAPTCHA, leave the rating empty and inspect Submit.
 
-The classic tool for this is [Burp Suite](/en/posts/burpsuite-on-firefox/), which changes the request on its way. For one value in one field I stay with **DevTools**, which are already open. I would take Burp to try many values or every form.
+![The form with a grey Submit and, in DevTools, the disabled attribute](/assets/img/juice-shop-report/disabled.webp "Evidence 10. The inactive button above, the attribute that locks it below.")
 
-![The Submit button in the browser tools, with disabled at the end](/assets/img/juice-shop/button.webp "disabled=&quot;true&quot; exists only in my own copy of the page.")
+[+] The button has `disabled="true"` in the DOM. That is a client-side control, and the user controls the DOM.
 
-**What did not work.** I deleted `disabled` and the button stayed dead to the mouse. The look of the page blocks it as well, with CSS. But CSS does not stop the keyboard, so I reached the button with `Tab` and pressed `Enter`.
+[?] If the API does not repeat the validation, it will accept an out-of-range rating. With [Burp Suite](/en/posts/burpsuite-on-firefox/) I would intercept the request, send it to Repeater and tamper with `rating`. For a single test case I do not set up a proxy: I remove the attribute in DevTools and submit from the UI itself.
 
-![The shop confirms the review with zero stars](/assets/img/juice-shop/zero.webp "The invalid value was accepted.")
+![The attribute is gone, the button is lit, and Styles shows pointer-events none](/assets/img/juice-shop-report/pointer-events.webp "Evidence 11. The attribute is gone, the CSS rule stayed.")
 
-A message on the screen is not enough proof for me. The Network tab shows that `"rating":0` was sent and that the server answered `201 Created`. It stored the value, so it does not check.
+[-] The click sends no request. The class `mat-mdc-button-disabled` is still there and sets `pointer-events: none`, which blocks mouse events.
+
+[?] `pointer-events` does not affect the keyboard. I open Network, move to Submit with `Tab` and press `Enter`.
+
+![The message Thank you for your feedback and, in Network, the Feedbacks request with status 201](/assets/img/juice-shop-report/sent.webp "Evidence 12. The request went out and the API answered 201.")
+
+[+] The API answered `201 Created`. The validation existed only in the UI.
+
+[?] `201` says that a record was created, not with which value. I verify by reading the record back from the same endpoint, `/api/Feedbacks`.
+
+```bash
+curl -s localhost:3000/api/Feedbacks | grep -o 'No stars[^}]*'
+```
+
+![The stored record, with rating 0](/assets/img/juice-shop-report/stored.webp "Evidence 13. The record was stored with rating 0.")
+
+[+] `"rating":0`, persisted. The API accepts and stores a value that the UI forbids.
 
 | JS-03 | Medium, CVSS 5.3 |
 |---|---|
-| **Category** | <span class="id">WSTG-BUSL-01</span>, <span class="id">CWE-602</span> |
+| **Classification** | <span class="id">WSTG-BUSL-01</span>, <span class="id">CWE-602</span> |
 | **Vector** | <code>AV:N/AC:L/PR:N/UI:N/<wbr>S:U/C:N/I:L/A:N</code> |
-| **Impact** | The shop’s rating is distorted. The same mistake in a price or a quantity would cost money |
-| **Fix** | The server accepts only a whole number from 1 to 5 and otherwise answers `400` |
-| **Retest** | 0, 6 and an empty value are rejected. 1 and 5 pass |
+| **Evidence** | [10](#evidence-10), [11](#evidence-11), [12](#evidence-12), [13](#evidence-13) |
+| **Impact** | The average rating can be manipulated. The same pattern in `price` or `quantity` would be financial impact |
+| **Remediation** | Server-side validation: an integer from 1 to 5, otherwise `400 Bad Request` |
+| **Retest** | Boundary values: 0, 6 and null are rejected, 1 and 5 pass |
 
-## What to fix first {#findings}
+## Remediation plan {#findings}
 
-In the report the findings go in order of severity, not in the order I found them.
-
-| ID | Finding | Severity | When |
+| ID | Finding | Severity | Priority |
 |---|---|---|---|
-| <span class="id">JS-02</span> | Confidential documents in an open folder | High (7.5) | Immediately |
-| <span class="id">JS-03</span> | The rating is checked only in the page | Medium (5.3) | In the next release |
-| <span class="id">JS-01</span> | A hidden address inside the code | Informational | With the next change |
+| <span class="id">[JS-02](#js-02)</span> | Directory listing with confidential documents | High (7.5) | Immediately |
+| <span class="id">[JS-03](#js-03)</span> | Client-side validation bypass | Medium (5.3) | Next release |
+| <span class="id">[JS-01](#js-01)</span> | Hidden route in the bundle | Informational | Backlog |
 
-## Conclusion {#conclusion}
+## Root cause {#conclusion}
 
-The three findings share one **root cause**: the server trusts that visitors will see only what the page shows them and send only what it allows. If only each single spot is fixed, the same mistake will come back somewhere else.
+All three findings share one root cause: controls that exist only in the UI. The missing link in JS-01 and the unpublished path in JS-02 are security by obscurity. The `disabled` attribute in JS-03 is validation on the wrong side of the trust boundary. Anything that matters has to be enforced by the server.
 
-**Limitations.** I looked at three places, in one version, without an account. What is not mentioned here is not necessarily safe.
+**Limitations.** Three test cases, one version, unauthenticated. Authentication, session management and injection were not tested.
 
-The WSTG identifiers come from the [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/v42/) and the scores from [CVSS 3.1](https://www.first.org/cvss/v3.1/specification-document).
+**References.** [OWASP Web Security Testing Guide 4.2](https://owasp.org/www-project-web-security-testing-guide/v42/), [CVSS 3.1 Specification](https://www.first.org/cvss/v3.1/specification-document).

@@ -177,7 +177,7 @@ info: Server listening on port 3000
 
 ## Μετά {#next}
 
-Δες τα ίδια τρία ευρήματα γραμμένα σαν [report](/posts/juice-shop-report/): τι σκέφτηκα σε κάθε βήμα και γιατί πήρα κάθε εργαλείο.
+Δες τα ίδια τρία ευρήματα γραμμένα σαν [pentest report](/posts/juice-shop-report/), με command και screenshot σε κάθε βήμα.
 
 Στο Score Board βάλε φίλτρο δυσκολίας ένα αστέρι. Έχεις άλλες 24 εύκολες αποστολές. Αν κολλήσεις, υπάρχει ο [επίσημος οδηγός](https://pwning.owasp-juice.shop/) στα αγγλικά.
 

@@ -73,6 +73,13 @@
 
 /* Pictures */
 .prose figure:not(.code) { margin-block: 1.9em; }
+/* The steps of a write-up: what I suspect, what the evidence shows, what did not work */
+.prose .step { position: relative; padding-left: 2.7em; }
+.step-sign { position: absolute; left: 0; color: var(--guide); font-family: var(--mono); font-weight: 700; font-variant-ligatures: none; }
+.step-yes > .step-sign { color: var(--phosphor); }
+.step-no > .step-sign { color: var(--lab); }
+.prose figure[id] { scroll-margin-top: calc(var(--topbar) + 24px); }
+.prose figure[id] figcaption b { color: var(--ink); font: 600 0.94em/1.5 var(--mono); }
 .prose figure img { display: block; width: auto; max-width: 100%; max-height: min(76vh, 760px); margin-inline: auto; border: 1px solid var(--line); border-radius: 6px; }
 .prose figure > a { display: block; width: fit-content; max-width: 100%; margin-inline: auto; }
 .zoom { cursor: zoom-in; }
@@ -149,5 +156,6 @@
 @media (max-width: 599px) {
   .prose h2 { font-size: 1.5rem; }
   .prose blockquote { padding-inline: 17px; }
+  .prose .step { padding-left: 2.3em; }
   .code pre { font-size: 14px; }
 }

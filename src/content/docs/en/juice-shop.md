@@ -177,7 +177,7 @@ All three missions say the same thing: **whatever is in the browser belongs to t
 
 ## Next {#next}
 
-See the same three findings written as a [report](/en/posts/juice-shop-report/): what I was thinking at each step and why I took each tool.
+See the same three findings written as a [pentest report](/en/posts/juice-shop-report/), with a command and a screenshot at every step.
 
 On the Score Board, set the difficulty filter to one star. You have 24 more easy missions. If you get stuck, there is the [official guide](https://pwning.owasp-juice.shop/).
 
