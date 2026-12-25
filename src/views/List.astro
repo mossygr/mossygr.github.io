@@ -2,24 +2,29 @@
 import Labs from '../components/Labs.astro';
 import Listing from '../components/Listing.astro';
 import Prompt from '../components/Prompt.astro';
-import Rows from '../components/Rows.astro';
+import Terminal from '../components/Terminal.astro';
 import { sections, text } from '../config/site';
 import Board from '../layouts/Board.astro';
+import { slug } from '../lib/content';
 import type { Route } from '../lib/routes';
 
 interface Props { route: Extract<Route, { view: 'list' }> }
 const { path, alternate, lang, title, description, docs, section } = Astro.props.route;
+const t = text[lang];
 const all = path.endsWith('/archives/');
+const folder = section ? `~/${sections[section].path.slice(0, -1)}` : all ? '~' : `~/tags/${slug(title)}`;
 const years = [...new Set(docs.map((doc) => doc.data.date.getUTCFullYear()))];
-// The same command gives the same articles in the console.
-const command = section ? `ls ${sections[section].path.slice(0, -1)}` : all ? 'ls' : undefined;
 ---
 <Board title={title} description={description} lang={lang} path={path} alternate={alternate} current={section ?? (all ? 'all' : undefined)}>
   <div class="wrap page">
-    {command && <Prompt command={command}/>}
-    <header class="page-head"><h1>{title}</h1><p>{description}</p><p class="page-count">{text[lang].articles(docs.length)}</p></header>
-    {all
-      ? years.map((year) => <><h2 class="listing-year">{year}</h2><Listing docs={docs.filter((doc) => doc.data.date.getUTCFullYear() === year)} lang={lang}/></>)
-      : section === 'lab' ? <Labs docs={docs} lang={lang}/> : <Rows docs={docs} lang={lang} showSection={!section}/>}
+    <header class="page-head"><h1>{title}</h1><p>{description}</p></header>
+    <Terminal path={folder}>
+      <Prompt command={section === 'lab' ? 'column -t labs.tsv' : all ? 'ls -lhtR' : 'ls -lht'} path={folder}/>
+      <p class="listing-total line">{t.articles(docs.length)}</p>
+      {all
+        ? years.map((year) => <><h2 class="listing-year line">./{year}:</h2><Listing docs={docs.filter((doc) => doc.data.date.getUTCFullYear() === year)} lang={lang} label={String(year)}/></>)
+        : section === 'lab' ? <Labs docs={docs} lang={lang}/> : <Listing docs={docs} lang={lang} label={title} about/>}
+      <p class="prompt prompt-idle line" aria-hidden="true"><span><i>guest@m0ss1:</i>{folder}$</span> <i class="cursor"></i></p>
+    </Terminal>
   </div>
 </Board>

@@ -1,4 +1,6 @@
 ---
+import Prompt from '../components/Prompt.astro';
+import Terminal from '../components/Terminal.astro';
 import { text } from '../config/site';
 import Board from '../layouts/Board.astro';
 import { allDocs, inLanguage, topicHref, topicsOf } from '../lib/content';
@@ -14,8 +16,11 @@ const topics = topicsOf(docs)
 <Board title={title} description={description} lang={lang} path={path} alternate={alternate}>
   <div class="wrap page">
     <header class="page-head"><h1>{title}</h1><p>{description}</p></header>
-    <ul class="topics">
-      {topics.map((topic) => <li><a href={topicHref(topic.name, lang)}><strong>{topic.name}</strong> <span>{text[lang].articles(topic.count)}</span></a></li>)}
-    </ul>
+    <Terminal path="~/tags">
+      <Prompt command="du -a | sort -rn" path="~/tags"/>
+      <ul class="topics">
+        {topics.map((topic) => <li class="line"><a href={topicHref(topic.name, lang)}><span>{text[lang].articles(topic.count)}</span> <strong>{topic.name}</strong></a></li>)}
+      </ul>
+    </Terminal>
   </div>
 </Board>

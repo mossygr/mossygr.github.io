@@ -10,6 +10,7 @@ import '../styles/main.css';
 import Console from '../components/Console.astro';
 import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
+import TermBar from '../components/TermBar.astro';
 import { prefix, sectionKeys, sections, site, text, type Language, type Section } from '../config/site';
 
 interface Props {
@@ -126,6 +127,7 @@ const built = new Date();
   </footer>
 
   <dialog class="console-dialog" id="console" aria-label={t.search}>
+    <TermBar path="~"/>
     <Console lang={lang} id="console-input"/>
     <p class="console-keys"><span>{t.searchKeys}</span><button type="button" data-console-close>{t.close}</button></p>
   </dialog>

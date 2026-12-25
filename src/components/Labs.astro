@@ -1,5 +1,5 @@
 ---
-/** The labs as a parts list: what each one is about and which tools it uses. */
+/** The labs as a table: what each one is about and which tools it uses. */
 import { text, type Language } from '../config/site';
 import type { Doc } from '../lib/content';
 interface Props { docs: Doc[]; lang: Language }
@@ -7,10 +7,10 @@ const { docs, lang } = Astro.props;
 const t = text[lang];
 ---
 <div class="labs">
-  <p class="labs-head" aria-hidden="true"><span>Lab</span><span>{t.topic}</span><span>{t.tools}</span><span>{t.platform}</span><span>{t.year}</span></p>
+  <p class="labs-head line" aria-hidden="true"><span>Lab</span><span>{t.topic}</span><span>{t.tools}</span><span>{t.platform}</span><span>{t.year}</span></p>
   <ol>
     {docs.map(({ href, name, data }) => data.lab && (
-      <li>
+      <li class="line">
         <a class="lab" href={href} data-section="lab">
           <strong>{name}</strong>
           <span class="lab-topic">{data.lab.topic}</span>

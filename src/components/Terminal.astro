@@ -1,0 +1,40 @@
+---
+/**
+ * A terminal window. Everything inside is in the page from the start. The first window of a page
+ * is played back once: commands are typed (Prompt), then what they print appears line by line (.line).
+ * Without JavaScript, with reduced motion or at the first key, tap or scroll it is simply all there.
+ */
+import TermBar from './TermBar.astro';
+interface Props {
+  /** The folder in the title bar. */
+  path?: string;
+  class?: string;
+  [data: `data-${string}`]: string;
+}
+const { path = '~', class: name, ...rest } = Astro.props;
+---
+<div class:list={['term', name]} {...rest}>
+  <TermBar path={path}/>
+  <div class="term-body"><slot/></div>
+</div>
+<script is:inline>
+  (() => {
+    const term = document.currentScript.previousElementSibling;
+    if (document.querySelector('.term') !== term || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+    let at = 150;
+    for (const part of term.querySelectorAll('.prompt, .line, .console')) {
+      part.style.setProperty('--at', `${at}ms`);
+      const typed = part.querySelector('.prompt > b');
+      if (!typed) { at += 45; continue; }
+      const time = Math.min(420, typed.textContent.length * 24);
+      typed.style.setProperty('--typing', `${time}ms`);
+      typed.style.setProperty('--steps', `steps(${typed.textContent.length})`);
+      at += time + 90;
+    }
+    const done = () => { term.classList.remove('is-playing'); for (const type of stops) removeEventListener(type, done); };
+    const stops = ['keydown', 'pointerdown', 'wheel', 'touchmove'];
+    for (const type of stops) addEventListener(type, done, { passive: true });
+    term.classList.add('is-playing');
+    setTimeout(done, at + 400);
+  })();
+</script>

@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './base.css';
 @import './shell.css';
+@import './terminal.css';
 @import './console.css';
 @import './home.css';
 @import './lists.css';

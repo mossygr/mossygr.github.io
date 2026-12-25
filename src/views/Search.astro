@@ -1,5 +1,7 @@
 ---
 import Console from '../components/Console.astro';
+import Prompt from '../components/Prompt.astro';
+import Terminal from '../components/Terminal.astro';
 import { text } from '../config/site';
 import Board from '../layouts/Board.astro';
 import type { Route } from '../lib/routes';
@@ -11,6 +13,9 @@ const { path, alternate, lang, title, description } = Astro.props.route;
   <div class="wrap page">
     <header class="page-head"><h1>{title}</h1><p>{description}</p></header>
     <noscript><p class="note">{text[lang].searchOff}</p></noscript>
-    <Console lang={lang} id="page-search"/>
+    <Terminal>
+      <Prompt command="help"/>
+      <Console lang={lang} id="page-search"/>
+    </Terminal>
   </div>
 </Board>

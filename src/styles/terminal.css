@@ -1,0 +1,45 @@
+/* Terminal windows: the frame of every page. */
+.term { overflow: hidden; border: 1px solid var(--line-2); border-radius: 7px; background: var(--sink); }
+[data-theme='dark'] .term { box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); }
+.term-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 38px; padding: 0 14px 0 18px; border-bottom: 1px solid var(--line-2); background: var(--raise); color: var(--ink-2); font: 500 14px/1.3 var(--mono); }
+.term-bar > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.term-buttons { display: flex; flex: none; gap: 13px; }
+.term-buttons i { position: relative; width: 11px; height: 11px; }
+.term-buttons i:nth-child(1) { border-bottom: 1.5px solid currentColor; }
+.term-buttons i:nth-child(2) { border: 1.5px solid currentColor; }
+.term-buttons i:nth-child(3)::before, .term-buttons i:nth-child(3)::after { content: ''; position: absolute; top: 5px; left: -1.5px; width: 14px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.term-buttons i:nth-child(3)::after { transform: rotate(-45deg); }
+.term-body { padding: 22px 26px 26px; }
+.prompt { overflow-x: auto; color: var(--ink); font: 500 16px/1.5 var(--mono); font-variant-ligatures: none; white-space: nowrap; scrollbar-width: none; }
+.prompt > span { color: var(--phosphor); }
+.prompt i { font-style: normal; }
+.prompt b { position: relative; display: inline-block; font-weight: inherit; }
+.term-body > .prompt:not(:first-child) { margin-top: 28px; }
+.cursor { display: inline-block; width: 0.6em; height: 1.15em; background: var(--phosphor); vertical-align: -0.22em; }
+
+/* A line under the pointer is selected, as in a file manager of the terminal. */
+@media (hover: hover) {
+  :is(.entry, .lab, .tree a, .topics a):hover { background: var(--section, var(--accent)); box-shadow: -8px 0 0 var(--section, var(--accent)), 8px 0 0 var(--section, var(--accent)); }
+  :is(.entry, .lab, .tree a, .topics a):hover, :is(.entry, .lab, .tree a, .topics a):hover * { color: var(--on-section); }
+}
+
+@media (max-width: 599px) {
+  .term-body { padding: 18px 16px 20px; }
+  .term-bar { padding-inline: 16px 12px; }
+  .prompt { font-size: 15px; }
+  .prompt i { display: none; }
+}
+
+/* Playback: Terminal.astro gives every part its moment. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-playing :is(.prompt, .line, .console) { animation: print 1ms var(--at) backwards; }
+  .is-playing .prompt > b { animation: typing var(--typing, 0s) var(--steps, linear) var(--at) backwards; }
+  .is-playing .prompt > b::after { content: ''; position: absolute; top: 0.1em; bottom: 0.1em; left: 100%; width: 0.6em; background: var(--phosphor); opacity: 0; animation: caret var(--typing, 0s) var(--steps, linear) var(--at) backwards; }
+  .cursor { animation: blink 1.1s steps(1) infinite; }
+  .is-printing li { animation: print 1ms calc(var(--row, 0) * 28ms) backwards; }
+}
+@keyframes print { from { opacity: 0; } }
+@keyframes typing { from { clip-path: inset(0 calc(100% - 0.6em) 0 0); } to { clip-path: inset(0 -0.6em 0 0); } }
+@keyframes caret { from { left: 0; opacity: 1; } to { left: 100%; opacity: 1; } }
+@keyframes blink { 50% { opacity: 0; } }
+@media print { .term { border: 0; box-shadow: none; } .term-bar, .prompt { display: none; } }

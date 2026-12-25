@@ -1,11 +1,11 @@
 ---
-/** The home page is a login: a prompt, what is inside, the newest files and a real command line. */
+/** The home page is a terminal session: a login, the folders, the newest files and a command line that works. */
 import Console from '../components/Console.astro';
 import Icon from '../components/Icon.astro';
-import Labs from '../components/Labs.astro';
 import Listing from '../components/Listing.astro';
 import Prompt from '../components/Prompt.astro';
 import Rows from '../components/Rows.astro';
+import Terminal from '../components/Terminal.astro';
 import { prefix, sectionKeys, sections, text } from '../config/site';
 import wiring from '../data/robot/pict.svg?raw';
 import Board from '../layouts/Board.astro';
@@ -21,44 +21,50 @@ const t = text[lang];
 const base = prefix(lang);
 const docs = inLanguage(await allDocs(), lang);
 const robot = docs.find((doc) => doc.key === 'robot-4wd')!;
-const labs = inSection(docs, 'lab');
 const guides = docs.filter((doc) => doc.data.section !== 'lab' && doc !== robot);
 
-/** The page shows only the newest of each kind, however many there are. */
+/** The page shows only the newest, however many articles there are. */
 const NEWEST = 5;
 const GUIDES = 3;
-const LABS = 5;
 ---
 <Board title={title} description={description} lang={lang} path={path} alternate={alternate} home>
-  <section class="terminal">
-    <div class="wrap">
+  <div class="wrap home">
+    <Terminal>
+      <Prompt command="ssh guest@m0ss1" bare/>
       <div class="login">
         <div>
-          <Prompt command="ssh guest@m0ss1" bare/>
-          <h1 data-decode>Access granted</h1>
-          <p class="login-lead">{t.heroLead}</p>
+          <h1 class="line" data-decode>Access granted</h1>
+          <p class="login-lead line">{t.heroLead}</p>
         </div>
-        <pre class="hexdump" aria-hidden="true">{hexdump(t.heroLead, 9)}</pre>
+        <pre class="hexdump line" aria-hidden="true">{hexdump(t.heroLead, 7)}</pre>
       </div>
 
-      <Prompt command="ls"/>
-      <ul class="folders">
-        {sectionKeys.map((key) => (
-          <li><a href={base + sections[key].path} data-section={key}><strong>{sections[key][lang].name.toLowerCase()}/</strong> <span>{t.articles(inSection(docs, key).length)}</span></a></li>
+      <Prompt command="tree -L 1"/>
+      <ul class="tree" aria-label={t.folders}>
+        {sectionKeys.map((key, index) => (
+          <li class="line">
+            <a href={base + sections[key].path} data-section={key}>
+              <span aria-hidden="true">{index < sectionKeys.length - 1 ? '├──' : '└──'}</span>
+              <strong>{sections[key].path}</strong>
+              <span class="tree-count">{t.articles(inSection(docs, key).length)}</span>
+              <span class="tree-about">{sections[key][lang].name}. {sections[key][lang].short}</span>
+            </a>
+          </li>
         ))}
       </ul>
 
-      <Prompt command={`ls -lt | head -${NEWEST}`}/>
-      <h2 class="sr-only">{t.newest}</h2>
-      <Listing docs={docs.slice(0, NEWEST)} lang={lang}/>
-      {docs.length > NEWEST && <p class="listing-more"><a href={`${base}archives/`}>{t.allOf(docs.length)}</a></p>}
+      <Prompt command={`ls -lht | head -${NEWEST}`}/>
+      <Listing docs={docs.slice(0, NEWEST)} lang={lang} label={t.newest}/>
+      {docs.length > NEWEST && <p class="listing-more line"><a href={`${base}archives/`}>{t.allOf(docs.length)}</a></p>}
 
       <Console lang={lang} id="home-console" quiet/>
-    </div>
-  </section>
+    </Terminal>
+  </div>
 
-  <section class="feature">
-    <div class="wrap">
+  <section class="wrap block">
+    <Terminal path="~/projects">
+      <Prompt command={`cat ${robot.key}.md`} path="~/projects"/>
+      <div class="feature">
       <div class="feature-text">
         <h2>{robot.name}</h2>
         <p>{t.robotLead}</p>
@@ -66,17 +72,15 @@ const LABS = 5;
         <a class="button" href={robot.href}>{t.open}<Icon name="arrow"/></a>
       </div>
       <a class="feature-wiring robot-guide" href={robot.href} tabindex="-1" aria-hidden="true"><Fragment set:html={translateRobot(wiring, lang)}/></a>
-    </div>
+      </div>
+    </Terminal>
   </section>
 
   <section class="wrap block">
-    <header class="block-head"><h2>{sections.lab[lang].name}</h2><a href={base + sections.lab.path}>{t.articles(labs.length)}</a></header>
-    <p class="block-lead">{sections.lab[lang].lead}</p>
-    <Labs docs={labs.slice(0, LABS)} lang={lang}/>
-  </section>
-
-  <section class="wrap block">
-    <header class="block-head"><h2>{t.featuredTitle}</h2><a href={`${base}archives/`}>{t.allTitle}</a></header>
-    <Rows docs={guides.slice(0, GUIDES)} lang={lang} heading="h3"/>
+    <Terminal path="~/guides">
+      <Prompt command="timg --title *.webp" path="~/guides"/>
+      <header class="block-head"><h2>{t.featuredTitle}</h2><a href={`${base}archives/`}>{t.allTitle}</a></header>
+      <Rows docs={guides.slice(0, GUIDES)} lang={lang} heading="h3"/>
+    </Terminal>
   </section>
 </Board>
