@@ -176,4 +176,6 @@ All three findings share one root cause: controls that exist only in the UI. The
 
 **Limitations.** Three test cases, one version, unauthenticated. Authentication, session management and injection were not tested.
 
+**From the other side.** What these steps left in the access log, and what they did not: [log analysis](/en/posts/juice-shop-logs/).
+
 **References.** [OWASP Web Security Testing Guide 4.2](https://owasp.org/www-project-web-security-testing-guide/v42/), [CVSS 3.1 Specification](https://www.first.org/cvss/v3.1/specification-document).

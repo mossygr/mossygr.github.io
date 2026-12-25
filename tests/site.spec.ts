@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const pages = {
-  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/Lame/', '/labs/', '/guides/', '/archives/', '/tags/', '/search/'],
-  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/juice-shop/', '/en/posts/juice-shop-report/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/archives/', '/en/tags/', '/en/search/'],
+  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/Lame/', '/labs/', '/guides/', '/archives/', '/tags/', '/search/'],
+  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/juice-shop/', '/en/posts/juice-shop-report/', '/en/posts/juice-shop-logs/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/archives/', '/en/tags/', '/en/search/'],
 };
 const phone = { width: 390, height: 844 };
 const desktop = { width: 1440, height: 900 };
@@ -34,7 +34,7 @@ for (const [lang, paths] of Object.entries(pages)) {
 }
 
 // One page of every kind.
-for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/Lame/', '/archives/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
+for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/Lame/', '/archives/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
   test(`${path} can be used by everyone, in both views`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -55,7 +55,7 @@ for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop
 
 test('every picture of the guides loads', async ({ page }) => {
   await page.setViewportSize(desktop);
-  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/', '/posts/juice-shop/', '/posts/juice-shop-report/']) {
+  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/']) {
     await page.goto(path);
     const broken = await page.evaluate(async () => {
       const images = [...document.querySelectorAll('main img')] as HTMLImageElement[];

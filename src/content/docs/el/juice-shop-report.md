@@ -176,4 +176,6 @@ curl -s localhost:3000/api/Feedbacks | grep -o 'No stars[^}]*'
 
 **Limitations.** Τρία test cases, ένα version, unauthenticated. Authentication, session management και injection δεν ελέγχθηκαν.
 
+**Από την άλλη πλευρά.** Τι άφησαν αυτά τα βήματα στο access log και τι όχι: [log analysis](/posts/juice-shop-logs/).
+
 **References.** [OWASP Web Security Testing Guide 4.2](https://owasp.org/www-project-web-security-testing-guide/v42/), [CVSS 3.1 Specification](https://www.first.org/cvss/v3.1/specification-document).
