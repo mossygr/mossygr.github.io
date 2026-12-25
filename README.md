@@ -8,7 +8,7 @@
 
 | Φάκελος | Περιεχόμενο | Ξεκίνα από |
 |---|---|---|
-| [`labs/`](https://mossygr.github.io/labs/) | Labs που κατεβάζεις και τρέχεις στον υπολογιστή σου, και write-ups | [Juice Shop, το πρώτο lab](https://mossygr.github.io/posts/juice-shop/) και το [pentest report](https://mossygr.github.io/posts/juice-shop-report/) του |
+| [`labs/`](https://mossygr.github.io/labs/) | Labs που κατεβάζεις και τρέχεις στον υπολογιστή σου, και write-ups | [Juice Shop, το πρώτο lab](https://mossygr.github.io/posts/juice-shop/), μετά το [pentest report](https://mossygr.github.io/posts/juice-shop-report/) και το [log analysis](https://mossygr.github.io/posts/juice-shop-logs/) |
 | [`projects/`](https://mossygr.github.io/projects/) | Κατασκευές με κώδικα, συνδεσμολογία και φωτογραφίες | [Ρομπότ 4WD με ESP32](https://mossygr.github.io/robot/) |
 | [`guides/`](https://mossygr.github.io/guides/) | Εγκαταστάσεις και ρυθμίσεις με εικόνες | [MagentaTV στο Kodi](https://mossygr.github.io/posts/magentatv-kodi/) |
 
@@ -43,7 +43,7 @@ npm run test:browser   # αληθινός browser: διάταξη, πληκτρ�
 
 The source and the articles of **[mossygr.github.io](https://mossygr.github.io/en/)**: builds with ESP32 and Raspberry Pi, step-by-step guides and security labs, in Greek and English.
 
-- **[Labs](https://mossygr.github.io/en/labs/)** that you download and run on your own computer. Start with [Juice Shop](https://mossygr.github.io/en/posts/juice-shop/), then read its [pentest report](https://mossygr.github.io/en/posts/juice-shop-report/).
+- **[Labs](https://mossygr.github.io/en/labs/)** that you download and run on your own computer. Start with [Juice Shop](https://mossygr.github.io/en/posts/juice-shop/), then read its [pentest report](https://mossygr.github.io/en/posts/juice-shop-report/) and the [log analysis](https://mossygr.github.io/en/posts/juice-shop-logs/) from the defending side.
 - **[Builds](https://mossygr.github.io/en/projects/)** with code, wiring and photographs, such as the [4WD robot with an ESP32](https://mossygr.github.io/en/robot/).
 - **[Guides](https://mossygr.github.io/en/guides/)** with pictures, such as [MagentaTV on Kodi](https://mossygr.github.io/en/posts/magentatv-kodi/).
 
