@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { prefix, sectionKeys, text, type Language, type Section } from '../config/site';
+import { prefix, text, type Language, type Section } from '../config/site';
 
 type Entry = CollectionEntry<'docs'>;
 
@@ -10,7 +10,7 @@ export interface Doc {
   key: string;
   lang: Language;
   href: string;
-  /** Short name for the chip, menus and links to neighbours. */
+  /** Short name for listings, menus and links to neighbours. */
   name: string;
   topics: string[];
   minutes: number;
@@ -50,17 +50,6 @@ export const inLanguage = (docs: Doc[], lang: Language) => docs.filter((doc) => 
 export const inSection = (docs: Doc[], section: Section) => docs.filter((doc) => doc.data.section === section);
 export const translation = (doc: Doc, docs: Doc[]) => docs.find((other) => other.key === doc.key && other.lang !== doc.lang);
 
-/** Builds, guides, then labs in the order they were solved: the order of the pins. */
-export function pinOrder(docs: Doc[]) {
-  return [...docs].sort((a, b) => {
-    const section = sectionKeys.indexOf(a.data.section) - sectionKeys.indexOf(b.data.section);
-    if (section) return section;
-    if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
-    const days = a.data.date.getTime() - b.data.date.getTime();
-    return a.data.section === 'lab' ? days : -days;
-  });
-}
-
 export const slug = (name: string) =>
   name.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 export const topicHref = (topic: string, lang: Language) => `${prefix(lang)}tags/${slug(topic)}/`;
@@ -68,3 +57,6 @@ export const topicsOf = (docs: Doc[]) => [...new Set(docs.flatMap((doc) => doc.t
 
 export const formatDate = (date: Date, lang: Language) =>
   new Intl.DateTimeFormat(text[lang].locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Athens' }).format(date);
+/** 2026-12-25, the form that sorts by itself. */
+export const formatDay = (date: Date) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Athens' }).format(date);

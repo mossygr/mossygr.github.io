@@ -1,4 +1,5 @@
 .page { padding-top: clamp(36px, 5vw, 64px); }
+.page > .prompt { margin-bottom: 14px; }
 .page-head { margin-bottom: 36px; }
 .page-head h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 700; }
 .page-head p { max-width: 66ch; margin-top: 12px; color: var(--ink-2); font-size: 1.08rem; }
@@ -19,6 +20,25 @@
 @media (max-width: 699px) {
   .row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .row-picture { height: auto; aspect-ratio: 16 / 9; }
+}
+
+/* One line for each article, like the listing of a folder */
+.listing { list-style: none; border-top: 1px solid var(--line); }
+.listing li { border-bottom: 1px solid var(--line); }
+.entry { display: grid; grid-template-columns: 104px 96px minmax(0, 15rem) minmax(0, 1fr); align-items: baseline; gap: 20px; padding: 12px 0; text-decoration: none; }
+.entry time, .entry-kind { font: 500 15px/1.5 var(--mono); }
+.entry time { color: var(--ink-2); }
+.entry-kind, .entry strong { color: var(--section); }
+.entry strong { font: 700 16.5px/1.45 var(--mono); letter-spacing: -0.01em; }
+.entry-about { overflow: hidden; color: var(--ink-2); font-size: 16px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.entry:hover, .entry:focus-visible { background: var(--raise); box-shadow: -12px 0 0 var(--raise), 12px 0 0 var(--raise); }
+.entry:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
+.listing-year { margin: 40px 0 12px; color: var(--ink-2); font: 600 1.15rem/1.3 var(--mono); }
+.listing-year:first-of-type { margin-top: 0; }
+@media (max-width: 799px) {
+  .entry { grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; padding: 13px 0; }
+  .entry strong { grid-area: 1 / 1 / 2 / 3; font-size: 17px; }
+  .entry-about { display: none; }
 }
 
 /* Labs, as a parts list */
@@ -46,13 +66,10 @@
 .topics span { color: var(--ink-2); font-size: 15.5px; }
 .topics a:hover { border-color: var(--accent); }
 
-/* 404: the "no connect" cross of a schematic */
+/* 404 */
 .not-found h1 { max-width: 21ch; font-size: clamp(2rem, 5vw, 3.2rem); }
 .not-found > p { margin-top: 16px; color: var(--ink-2); }
-.not-found > .nc { height: 40px; margin: 0 0 30px; }
-.nc span { position: relative; display: block; width: 150px; height: 4px; top: 18px; background: var(--accent); }
-.nc span::before, .nc span::after { content: ''; position: absolute; right: -19px; top: 0; width: 38px; height: 4px; background: var(--lab); }
-.nc span::before { transform: rotate(45deg); }
-.nc span::after { transform: rotate(-45deg); }
+.not-found > .prompt { margin: 0; color: var(--ink); }
+.not-found > .not-found-answer { margin: 4px 0 30px; color: var(--lab); font: 500 16px/1.6 var(--mono); overflow-wrap: anywhere; }
 .not-found-links { display: flex; flex-wrap: wrap; gap: 12px; }
 .not-found > .not-found-links { margin-top: 30px; }

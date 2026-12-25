@@ -1,0 +1,10 @@
+---
+/** A command, shown the way the console takes it. Decoration: the page says the same in words. */
+interface Props {
+  command: string;
+  /** Before the login there is only a bare prompt. */
+  bare?: boolean;
+}
+const { command, bare = false } = Astro.props;
+---
+<p class="prompt" aria-hidden="true"><span>{bare ? '$' : 'guest@m0ss1:~$'}</span> {command}</p>

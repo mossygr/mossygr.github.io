@@ -44,6 +44,7 @@
 .prose details { padding: 14px 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); }
 .prose details > summary { font: 600 1.05rem/1.4 var(--display); }
 .prose details[open] > summary { margin-bottom: 0.8em; }
+.prose details > * + * { margin-top: 1.1em; }
 
 /* Code */
 .code { overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--sink); }

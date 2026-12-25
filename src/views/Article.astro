@@ -26,7 +26,7 @@ const year = data.date.getUTCFullYear();
 const notes = [
   data.lab?.partial && t.partialNote,
   new Date().getUTCFullYear() - year >= 3 && t.oldNote(year),
-  data.lab && t.labNote(data.lab.platform),
+  data.lab && (data.lab.kind === 'download' ? t.ownLabNote : t.labNote)(data.lab.platform),
 ].filter(Boolean);
 const cover = data.image && !doc.entry.body?.includes(data.image.path) ? data.image : undefined;
 ---

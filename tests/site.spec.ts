@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const pages = {
-  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/Lame/', '/labs/', '/guides/', '/tags/', '/search/'],
-  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/tags/', '/en/search/'],
+  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/Lame/', '/labs/', '/guides/', '/archives/', '/tags/', '/search/'],
+  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/juice-shop/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/archives/', '/en/tags/', '/en/search/'],
 };
 const phone = { width: 390, height: 844 };
 const desktop = { width: 1440, height: 900 };
@@ -34,7 +34,7 @@ for (const [lang, paths] of Object.entries(pages)) {
 }
 
 // One page of every kind.
-for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/Lame/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
+for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/Lame/', '/archives/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
   test(`${path} can be used by everyone, in both views`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -55,7 +55,7 @@ for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/Lame/', '/
 
 test('every picture of the guides loads', async ({ page }) => {
   await page.setViewportSize(desktop);
-  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/']) {
+  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/', '/posts/juice-shop/']) {
     await page.goto(path);
     const broken = await page.evaluate(async () => {
       const images = [...document.querySelectorAll('main img')] as HTMLImageElement[];
@@ -67,20 +67,43 @@ test('every picture of the guides loads', async ({ page }) => {
   }
 });
 
-test('the chip leads to every article and describes each one in full', async ({ page }) => {
-  await page.setViewportSize(desktop);
-  for (const path of ['/', '/en/']) {
+test('the home terminal shows the newest articles and its command line works', async ({ page }) => {
+  for (const [path, lang] of [['/', 'el'], ['/en/', 'en']]) {
     await page.goto(path);
-    const pins = page.locator('a.pin');
-    const listed = await page.request.get(`/search-index.${path === '/' ? 'el' : 'en'}.json`).then((response) => response.json());
-    await expect(pins).toHaveCount(listed.length);
-    const info = page.locator('.chip-info');
-    for (const pin of await pins.all()) {
-      await pin.hover();
-      await expect(info).toHaveText((await pin.getAttribute('data-info'))!);
-      expect(await info.evaluate((element) => element.scrollHeight - element.clientHeight), 'text cut off').toBeLessThanOrEqual(0);
-    }
+    const everything: { href: string }[] = await page.request.get(`/search-index.${lang}.json`).then((response) => response.json());
+    // The folders count every article, the listing holds only the first few.
+    const counts = await page.locator('.folders span').allInnerTexts();
+    expect(counts.reduce((sum, count) => sum + parseInt(count, 10), 0)).toBe(everything.length);
+    const entries = page.locator('.terminal .entry');
+    await expect(entries).toHaveCount(5);
+    const days = await entries.locator('time').allInnerTexts();
+    expect(days).toEqual([...days].sort().reverse());
+    await expect(page.locator('h1')).toHaveText('Access granted');
+
+    const rows = page.locator('.terminal .console-row');
+    await expect(rows).toHaveCount(0);
+    await page.keyboard.press('/');
+    await expect(page.locator('#home-console')).toBeFocused();
+    await expect(page.locator('#console')).toBeHidden();
+    await page.keyboard.type('ls');
+    await expect(rows).toHaveCount(everything.length);
+    await page.locator('#home-console').fill('');
+    await expect(rows).toHaveCount(0);
+    await page.keyboard.type('juice');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${path}posts/juice-shop/`));
   }
+});
+
+test('hints and solutions of a lab stay closed until they are asked for', async ({ page }) => {
+  await page.goto('/posts/juice-shop/');
+  const parts = page.locator('.prose details');
+  await expect(parts).toHaveCount(6);
+  expect(await parts.evaluateAll((all) => all.filter((part) => (part as HTMLDetailsElement).open).length)).toBe(0);
+  const solution = parts.nth(1);
+  await expect(solution.locator('img').first()).toBeHidden();
+  await solution.locator('summary').click();
+  await expect(solution.locator('img').first()).toBeVisible();
 });
 
 test('search opens with the keyboard, ignores accents and leads to the right part', async ({ page }) => {
@@ -110,7 +133,7 @@ test('search opens with the keyboard, ignores accents and leads to the right par
 });
 
 test('the console understands its commands', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/labs/');
   const run = async (command: string) => {
     // A new address shows up before the page behind it has its scripts.
     await page.waitForLoadState();
@@ -119,9 +142,9 @@ test('the console understands its commands', async ({ page }) => {
   };
   const rows = page.locator('#console .console-row');
   await run('ls labs');
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(10);
   await run('ls');
-  await expect(rows).toHaveCount(13);
+  await expect(rows).toHaveCount(14);
   await run('help');
   await rows.filter({ hasText: 'ls guides' }).click();
   await expect(page.locator('#console input')).toHaveValue('ls guides');

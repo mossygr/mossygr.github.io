@@ -1,12 +1,17 @@
 ---
 import { text, type Language } from '../config/site';
-interface Props { lang: Language; id: string }
-const { lang, id } = Astro.props;
+interface Props {
+  lang: Language;
+  id: string;
+  /** Shows nothing until something is typed, instead of the list of commands. */
+  quiet?: boolean;
+}
+const { lang, id, quiet = false } = Astro.props;
 const t = text[lang];
 ---
-<div class="console" data-console>
+<div class="console" data-console data-quiet={quiet ? '' : undefined}>
   <label class="console-line">
-    <span class="console-prompt" aria-hidden="true">m0ss1:~$</span>
+    <span class="console-prompt" aria-hidden="true"><span>guest@m0ss1:</span>~$</span>
     <span class="sr-only">{t.search}</span>
     <input id={id} type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={t.searchHint} data-empty={t.searchEmpty} data-error={t.searchError}/>
   </label>

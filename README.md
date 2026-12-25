@@ -2,7 +2,7 @@
 
 The source of [mossygr.github.io](https://mossygr.github.io): builds with ESP32 and Raspberry Pi, step-by-step guides and first security labs, in Greek and English.
 
-The home page is the pinout of a chip and every pin is an article. The dark view is a printed circuit board, the light view is its schematic. The theme was made for this site and no other theme is used.
+The home page is a terminal: the folders, the newest articles and a command line that works. The dark view is a printed circuit board, the light view is its schematic. The theme was made for this site and no other theme is used.
 
 Built with [Astro](https://astro.build) as plain files. The site needs no server, sets no cookies and loads nothing from other sites.
 

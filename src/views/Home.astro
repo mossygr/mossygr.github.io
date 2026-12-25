@@ -1,12 +1,16 @@
 ---
+/** The home page is a login: a prompt, what is inside, the newest files and a real command line. */
+import Console from '../components/Console.astro';
 import Icon from '../components/Icon.astro';
 import Labs from '../components/Labs.astro';
-import Pinout from '../components/Pinout.astro';
+import Listing from '../components/Listing.astro';
+import Prompt from '../components/Prompt.astro';
 import Rows from '../components/Rows.astro';
-import { prefix, sections, text } from '../config/site';
+import { prefix, sectionKeys, sections, text } from '../config/site';
 import wiring from '../data/robot/pict.svg?raw';
 import Board from '../layouts/Board.astro';
 import { allDocs, inLanguage, inSection } from '../lib/content';
+import { hexdump } from '../lib/hexdump';
 import { translateRobot } from '../lib/robot';
 import type { Route } from '../lib/routes';
 import '../styles/robot.css';
@@ -19,17 +23,38 @@ const docs = inLanguage(await allDocs(), lang);
 const robot = docs.find((doc) => doc.key === 'robot-4wd')!;
 const labs = inSection(docs, 'lab');
 const guides = docs.filter((doc) => doc.data.section !== 'lab' && doc !== robot);
-const href = (section: keyof typeof sections) => base + sections[section].path;
+
+/** The page shows only the newest of each kind, however many there are. */
+const NEWEST = 5;
+const GUIDES = 3;
+const LABS = 5;
 ---
 <Board title={title} description={description} lang={lang} path={path} alternate={alternate} home>
-  <section class="hero wrap">
-    <h1>
-      {lang === 'el'
-        ? <><a data-section="build" href={href('build')}>Φτιάχνω</a>, <a data-section="lab" href={href('lab')}>σπάω</a> και <a data-section="guide" href={href('guide')}>γράφω πώς</a>.</>
-        : <>I <a data-section="build" href={href('build')}>build it</a>, <a data-section="lab" href={href('lab')}>break it</a> and <a data-section="guide" href={href('guide')}>write it down</a>.</>}
-    </h1>
-    <p class="hero-lead">{t.heroLead}</p>
-    <Pinout docs={docs} lang={lang}/>
+  <section class="terminal">
+    <div class="wrap">
+      <div class="login">
+        <div>
+          <Prompt command="ssh guest@m0ss1" bare/>
+          <h1 data-decode>Access granted</h1>
+          <p class="login-lead">{t.heroLead}</p>
+        </div>
+        <pre class="hexdump" aria-hidden="true">{hexdump(t.heroLead, 9)}</pre>
+      </div>
+
+      <Prompt command="ls"/>
+      <ul class="folders">
+        {sectionKeys.map((key) => (
+          <li><a href={base + sections[key].path} data-section={key}><strong>{sections[key][lang].name.toLowerCase()}/</strong> <span>{t.articles(inSection(docs, key).length)}</span></a></li>
+        ))}
+      </ul>
+
+      <Prompt command={`ls -lt | head -${NEWEST}`}/>
+      <h2 class="sr-only">{t.newest}</h2>
+      <Listing docs={docs.slice(0, NEWEST)} lang={lang}/>
+      {docs.length > NEWEST && <p class="listing-more"><a href={`${base}archives/`}>{t.allOf(docs.length)}</a></p>}
+
+      <Console lang={lang} id="home-console" quiet/>
+    </div>
   </section>
 
   <section class="feature">
@@ -45,13 +70,13 @@ const href = (section: keyof typeof sections) => base + sections[section].path;
   </section>
 
   <section class="wrap block">
-    <header class="block-head"><h2>{t.featuredTitle}</h2><a href={`${base}archives/`}>{t.allTitle}</a></header>
-    <Rows docs={guides} lang={lang} heading="h3"/>
+    <header class="block-head"><h2>{sections.lab[lang].name}</h2><a href={base + sections.lab.path}>{t.articles(labs.length)}</a></header>
+    <p class="block-lead">{sections.lab[lang].lead}</p>
+    <Labs docs={labs.slice(0, LABS)} lang={lang}/>
   </section>
 
   <section class="wrap block">
-    <header class="block-head"><h2>{sections.lab[lang].name}</h2><a href={href('lab')}>{t.articles(labs.length)}</a></header>
-    <p class="block-lead">{sections.lab[lang].lead}</p>
-    <Labs docs={labs} lang={lang}/>
+    <header class="block-head"><h2>{t.featuredTitle}</h2><a href={`${base}archives/`}>{t.allTitle}</a></header>
+    <Rows docs={guides.slice(0, GUIDES)} lang={lang} heading="h3"/>
   </section>
 </Board>
