@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content';
 import Icon from '../components/Icon.astro';
+import Prompt from '../components/Prompt.astro';
+import Terminal from '../components/Terminal.astro';
 import { prefix, sections, text } from '../config/site';
 import Board from '../layouts/Board.astro';
 import { allDocs, formatDate, inLanguage, inSection, topicHref } from '../lib/content';
@@ -11,6 +13,7 @@ const { path, alternate, lang, title, description, doc } = Astro.props.route;
 const { data } = doc;
 const t = text[lang];
 const section = sections[data.section];
+const folder = `~/${section.path.slice(0, -1)}`;
 const { Content, headings } = await render(doc.entry);
 const contents = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 
@@ -33,17 +36,20 @@ const cover = data.image && !doc.entry.body?.includes(data.image.path) ? data.im
 <Board title={title} description={description} lang={lang} path={path} alternate={alternate} current={data.section} image={data.image?.path} published={data.date}>
   <div class:list={['wrap', 'article', { 'has-contents': contents.length > 1 }]}>
     <article>
-      <header class="article-head" data-section={data.section}>
-        <a class="article-section" href={prefix(lang) + section.path}>{section[lang].name}</a>
-        <h1>{title}</h1>
-        <p class="article-lead">{description}</p>
-        <dl class="title-block">
+      <header data-section={data.section}>
+        <Terminal path={folder} class="article-head">
+        <Prompt command={`head ${doc.key}.md`} path={folder}/>
+        <a class="article-section line" href={prefix(lang) + section.path}>{section[lang].name}</a>
+        <h1 class="line">{title}</h1>
+        <p class="article-lead line">{description}</p>
+        <dl class="title-block line">
           {data.lab && <div><dt>{t.platform}</dt><dd>{data.lab.platform}</dd></div>}
           {data.lab && data.lab.tools.length > 0 && <div><dt>{t.tools}</dt><dd>{data.lab.tools.join(', ')}</dd></div>}
           <div><dt>{t.date}</dt><dd><time datetime={data.date.toISOString()}>{formatDate(data.date, lang)}</time></dd></div>
           <div><dt>{t.reading}</dt><dd>{t.minutes(doc.minutes)}</dd></div>
         </dl>
-        {notes.length > 0 && <p class="note">{notes.join(' ')}</p>}
+        {notes.length > 0 && <p class="note line">{notes.join(' ')}</p>}
+        </Terminal>
       </header>
       {cover && <figure class="cover"><img src={cover.path} alt={cover.alt} fetchpriority="high"/></figure>}
       <div class="prose" data-copy={t.copy} data-copied={t.copied} data-copy-manual={t.copyManual} data-zoom={t.zoom} data-close={t.close}>

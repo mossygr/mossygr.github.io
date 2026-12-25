@@ -13,18 +13,18 @@ export const prefix = (lang: Language) => (lang === 'en' ? '/en/' : '/');
 export const sections = {
   build: {
     path: 'projects/',
-    el: { name: 'Κατασκευές', one: 'Κατασκευή', lead: 'Ρομπότ, φορητές κονσόλες και ό,τι άλλο έχει καλώδια.' },
-    en: { name: 'Builds', one: 'Build', lead: 'Robots, handheld consoles and anything else with wires.' },
+    el: { name: 'Κατασκευές', one: 'Κατασκευή', short: 'Ρομπότ, κονσόλες, καλώδια', lead: 'Ρομπότ, φορητές κονσόλες και ό,τι άλλο έχει καλώδια.' },
+    en: { name: 'Builds', one: 'Build', short: 'Robots, consoles, wires', lead: 'Robots, handheld consoles and anything else with wires.' },
   },
   guide: {
     path: 'guides/',
-    el: { name: 'Οδηγοί', one: 'Οδηγός', lead: 'Εγκαταστάσεις και ρυθμίσεις βήμα βήμα, με εικόνες.' },
-    en: { name: 'Guides', one: 'Guide', lead: 'Installing and setting things up, step by step, with pictures.' },
+    el: { name: 'Οδηγοί', one: 'Οδηγός', short: 'Εγκαταστάσεις με εικόνες', lead: 'Εγκαταστάσεις και ρυθμίσεις βήμα βήμα, με εικόνες.' },
+    en: { name: 'Guides', one: 'Guide', short: 'Installing things, with pictures', lead: 'Installing and setting things up, step by step, with pictures.' },
   },
   lab: {
     path: 'labs/',
-    el: { name: 'Labs', one: 'Lab', lead: 'Ασκήσεις ασφάλειας για αρχάριους: labs που κατεβάζεις και λύνεις στον υπολογιστή σου, και οι πρώτες μου ασκήσεις στο Hack The Box και το TryHackMe.' },
-    en: { name: 'Labs', one: 'Lab', lead: 'Security exercises for beginners: labs you download and solve on your own computer, and my first exercises on Hack The Box and TryHackMe.' },
+    el: { name: 'Labs', one: 'Lab', short: 'Ασφάλεια για αρχάριους', lead: 'Ασκήσεις ασφάλειας για αρχάριους: labs που κατεβάζεις και λύνεις στον υπολογιστή σου, και οι πρώτες μου ασκήσεις στο Hack The Box και το TryHackMe.' },
+    en: { name: 'Labs', one: 'Lab', short: 'Security for beginners', lead: 'Security exercises for beginners: labs you download and solve on your own computer, and my first exercises on Hack The Box and TryHackMe.' },
   },
 } as const;
 export type Section = keyof typeof sections;
@@ -35,6 +35,7 @@ const el = {
   tagline: 'Hardware, Linux και ασφάλεια, βήμα βήμα',
   description: 'Κατασκευές με ESP32 και Raspberry Pi, οδηγοί βήμα βήμα και labs ασφάλειας για αρχάριους, γραμμένα απλά στα ελληνικά.',
   heroLead: 'Μπήκες. Εδώ είναι όλα ξεκλείδωτα: ρομπότ με ESP32, κατασκευές με Raspberry Pi και labs ασφάλειας, βήμα βήμα και με απλά λόγια.',
+  folders: 'Ενότητες',
   newest: 'Τα πιο καινούρια',
   allOf: (n: number) => `Δες και τα ${n} άρθρα`,
   home: 'Αρχική',
@@ -91,6 +92,7 @@ const en: typeof el = {
   tagline: 'Hardware, Linux and security, step by step',
   description: 'ESP32 and Raspberry Pi builds, step-by-step guides and security labs for beginners, written in plain words.',
   heroLead: 'You are in. Everything here is unlocked: robots with an ESP32, Raspberry Pi builds and security labs, step by step and in plain words.',
+  folders: 'Sections',
   newest: 'Newest',
   allOf: (n: number) => `See all ${n} articles`,
   home: 'Home',

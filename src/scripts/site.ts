@@ -36,11 +36,12 @@ const greeting = document.querySelector<HTMLElement>('[data-decode]');
 if (greeting && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const text = greeting.textContent!;
   const noise = '01<>/\\|#$%&*+=?';
-  const started = performance.now();
+  // In a terminal that is being played back, it waits for its turn.
+  const started = performance.now() + (parseInt(greeting.style.getPropertyValue('--at'), 10) || 0);
   // Screen readers get the text as it is, not the noise.
   greeting.setAttribute('aria-label', text);
   const step = (now: number) => {
-    const known = Math.floor((now - started) / 55);
+    const known = Math.max(0, Math.floor((now - started) / 45));
     greeting.textContent = [...text].map((letter, index) => (index < known || letter === ' ' ? letter : noise[Math.floor(Math.random() * noise.length)])).join('');
     if (known < text.length) requestAnimationFrame(step);
     else greeting.removeAttribute('aria-label');

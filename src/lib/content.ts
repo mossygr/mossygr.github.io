@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { prefix, text, type Language, type Section } from '../config/site';
 
@@ -14,6 +15,8 @@ export interface Doc {
   name: string;
   topics: string[];
   minutes: number;
+  /** Size of the source file, the way `ls -h` writes it. */
+  size: string;
 }
 
 let cache: Promise<Doc[]> | undefined;
@@ -36,7 +39,7 @@ async function load(): Promise<Doc[]> {
     }
     addresses.set(address, entry.id);
     const topics = data.lab ? [data.lab.platform, data.lab.topic, ...data.tags] : data.tags;
-    return { entry, data, key, lang, href, name: data.short ?? data.title, topics, minutes: minutes(entry.body ?? '') };
+    return { entry, data, key, lang, href, name: data.short ?? data.title, topics, minutes: minutes(entry.body ?? ''), size: size(statSync(entry.filePath!).size) };
   });
   return docs.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.key.localeCompare(b.key));
 }
@@ -44,6 +47,11 @@ async function load(): Promise<Doc[]> {
 function minutes(body: string) {
   const prose = body.replace(/^```[\s\S]*?^```/gm, ' ').replace(/^import .*$/gm, ' ').replace(/<[^>]+>/g, ' ');
   return Math.max(1, Math.round((prose.match(/[\p{L}\p{N}]+/gu)?.length ?? 0) / 200));
+}
+
+function size(bytes: number) {
+  const kilobytes = bytes / 1024;
+  return kilobytes < 10 ? `${(Math.ceil(kilobytes * 10) / 10).toFixed(1)}K` : `${Math.ceil(kilobytes)}K`;
 }
 
 export const inLanguage = (docs: Doc[], lang: Language) => docs.filter((doc) => doc.lang === lang);

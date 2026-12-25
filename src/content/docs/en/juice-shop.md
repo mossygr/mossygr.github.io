@@ -177,6 +177,8 @@ All three missions say the same thing: **whatever is in the browser belongs to t
 
 ## Next {#next}
 
+See the same three findings written as a [report](/en/posts/juice-shop-report/): what I was thinking at each step and why I took each tool.
+
 On the Score Board, set the difficulty filter to one star. You have 24 more easy missions. If you get stuck, there is the [official guide](https://pwning.owasp-juice.shop/).
 
 To close the lab, press `Ctrl+C` in the terminal. If you downloaded it without Docker, delete the folder `juice-shop_20.5.0` afterwards.

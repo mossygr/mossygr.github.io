@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const pages = {
-  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/Lame/', '/labs/', '/guides/', '/archives/', '/tags/', '/search/'],
-  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/juice-shop/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/archives/', '/en/tags/', '/en/search/'],
+  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/Lame/', '/labs/', '/guides/', '/archives/', '/tags/', '/search/'],
+  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/juice-shop/', '/en/posts/juice-shop-report/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/archives/', '/en/tags/', '/en/search/'],
 };
 const phone = { width: 390, height: 844 };
 const desktop = { width: 1440, height: 900 };
@@ -34,7 +34,7 @@ for (const [lang, paths] of Object.entries(pages)) {
 }
 
 // One page of every kind.
-for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/Lame/', '/archives/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
+for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/Lame/', '/archives/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
   test(`${path} can be used by everyone, in both views`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -55,7 +55,7 @@ for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop
 
 test('every picture of the guides loads', async ({ page }) => {
   await page.setViewportSize(desktop);
-  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/', '/posts/juice-shop/']) {
+  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/', '/posts/juice-shop/', '/posts/juice-shop-report/']) {
     await page.goto(path);
     const broken = await page.evaluate(async () => {
       const images = [...document.querySelectorAll('main img')] as HTMLImageElement[];
@@ -72,15 +72,15 @@ test('the home terminal shows the newest articles and its command line works', a
     await page.goto(path);
     const everything: { href: string }[] = await page.request.get(`/search-index.${lang}.json`).then((response) => response.json());
     // The folders count every article, the listing holds only the first few.
-    const counts = await page.locator('.folders span').allInnerTexts();
+    const counts = await page.locator('.tree-count').allInnerTexts();
     expect(counts.reduce((sum, count) => sum + parseInt(count, 10), 0)).toBe(everything.length);
-    const entries = page.locator('.terminal .entry');
+    const entries = page.locator('.term .entry');
     await expect(entries).toHaveCount(5);
     const days = await entries.locator('time').allInnerTexts();
     expect(days).toEqual([...days].sort().reverse());
     await expect(page.locator('h1')).toHaveText('Access granted');
 
-    const rows = page.locator('.terminal .console-row');
+    const rows = page.locator('.term .console-row');
     await expect(rows).toHaveCount(0);
     await page.keyboard.press('/');
     await expect(page.locator('#home-console')).toBeFocused();
@@ -89,10 +89,30 @@ test('the home terminal shows the newest articles and its command line works', a
     await expect(rows).toHaveCount(everything.length);
     await page.locator('#home-console').fill('');
     await expect(rows).toHaveCount(0);
-    await page.keyboard.type('juice');
+    await page.keyboard.type('docker');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`${path}posts/juice-shop/`));
   }
+});
+
+test('the terminal plays back once, and a key shows everything at once', async ({ page }) => {
+  const hidden = () => page.evaluate(() => [...document.querySelectorAll('.term .line')].filter((line) => getComputedStyle(line).opacity === '0').length);
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.locator('.term.is-playing').waitFor();
+  const links = await page.locator('.term .entry').count();
+  await expect.poll(hidden, { intervals: [100], timeout: 6000 }).toBe(0);
+  await expect(page.locator('.is-playing')).toHaveCount(0);
+  expect(links).toBe(5);
+
+  await page.goto('/archives/', { waitUntil: 'commit' });
+  await page.locator('.term.is-playing').waitFor();
+  await page.keyboard.press('Shift');
+  await expect(page.locator('.is-playing')).toHaveCount(0);
+  expect(await hidden()).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/labs/');
+  expect(await hidden()).toBe(0);
 });
 
 test('hints and solutions of a lab stay closed until they are asked for', async ({ page }) => {
@@ -142,9 +162,9 @@ test('the console understands its commands', async ({ page }) => {
   };
   const rows = page.locator('#console .console-row');
   await run('ls labs');
-  await expect(rows).toHaveCount(10);
+  await expect(rows).toHaveCount(11);
   await run('ls');
-  await expect(rows).toHaveCount(14);
+  await expect(rows).toHaveCount(15);
   await run('help');
   await rows.filter({ hasText: 'ls guides' }).click();
   await expect(page.locator('#console input')).toHaveValue('ls guides');
@@ -284,6 +304,9 @@ test('old addresses still lead somewhere useful', async ({ page }) => {
 test('everything can be read without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: phone, baseURL });
   const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('.is-playing')).toHaveCount(0);
+  await expect(page.locator('.term .entry').last()).toBeVisible();
   await page.goto('/posts/magentatv-kodi/');
   await expect(page.locator('.prose p').first()).toBeVisible();
   await expect(page.locator('.code-copy').first()).toBeHidden();

@@ -13,6 +13,7 @@
 .topbar-nav a { position: relative; display: flex; align-items: center; padding: 0 14px; color: var(--ink-2); font: 500 17px/1 var(--display); text-decoration: none; }
 .topbar-nav a:hover { color: var(--ink); }
 .topbar-nav a[aria-current] { color: var(--ink); }
+.topbar-nav a[aria-current]::before { content: '~/' / ''; color: var(--phosphor); font: 500 16px/1 var(--mono); }
 .topbar-nav a[aria-current]::after { content: ''; position: absolute; inset: auto 14px -2px; height: 3px; background: var(--accent); }
 .search-open { display: flex; align-items: center; gap: 10px; min-width: 210px; height: 42px; margin-left: auto; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--sink); color: var(--ink-2); font-size: 16px; }
 .search-open:hover { border-color: var(--line-2); color: var(--ink); }

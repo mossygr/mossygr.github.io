@@ -102,7 +102,8 @@ document.querySelectorAll<HTMLElement>('[data-console]').forEach((box) => {
       return;
     }
     try {
-      const answer = (await command(query, type)) ?? {
+      const printed = await command(query, type);
+      const answer = printed ?? {
         rows: search(await load(), query).map((hit): Row => ({
           title: hit.item.name,
           detail: hit.excerpt,
@@ -113,7 +114,10 @@ document.querySelectorAll<HTMLElement>('[data-console]').forEach((box) => {
         status: undefined,
       };
       if (mine !== turn) return;
+      // What a command prints comes line by line; search results change with every key, so they do not.
+      list.classList.toggle('is-printing', Boolean(printed));
       list.replaceChildren(...answer.rows.map(render));
+      list.childNodes.forEach((row, at) => (row as HTMLElement).style.setProperty('--row', String(Math.min(at, 20))));
       status.textContent = answer.rows.length ? '' : (answer.status ?? words.empty);
     } catch {
       if (mine !== turn) return;

@@ -1,19 +1,22 @@
 ---
 import Icon from '../components/Icon.astro';
+import Terminal from '../components/Terminal.astro';
 import Board from '../layouts/Board.astro';
 ---
 <Board title="404" description="Η σελίδα δεν βρέθηκε. Page not found." lang="el" path="/404.html" unlisted>
   <div class="wrap page not-found">
-    <p class="prompt" aria-hidden="true"><span>guest@m0ss1:~$</span> cat <b data-address>404</b></p>
-    <p class="not-found-answer" lang="en">cat: <span data-address>404</span>: No such file or directory</p>
-    <h1>Δεν υπάρχει τέτοιο αρχείο.</h1>
-    <p>Η σελίδα δεν υπάρχει ή άλλαξε διεύθυνση. Ψάξε την ή γύρισε στην αρχή.</p>
-    <p lang="en">This page does not exist or has moved.</p>
-    <p class="not-found-links">
+    <Terminal>
+    <p class="prompt" aria-hidden="true"><span><i>guest@m0ss1:</i>~$</span> <b>cat <span data-address>404</span></b></p>
+    <p class="not-found-answer line" lang="en">cat: <span data-address>404</span>: No such file or directory</p>
+    <h1 class="line">Δεν υπάρχει τέτοιο αρχείο.</h1>
+    <p class="line">Η σελίδα δεν υπάρχει ή άλλαξε διεύθυνση. Ψάξε την ή γύρισε στην αρχή.</p>
+    <p class="line" lang="en">This page does not exist or has moved.</p>
+    <p class="not-found-links line">
       <button class="button" type="button" data-console-open><Icon name="search"/>Αναζήτηση</button>
       <a class="button button-plain" href="/">Αρχική</a>
       <a class="button button-plain" href="/en/" lang="en" hreflang="en">Home in English</a>
     </p>
+    </Terminal>
   </div>
   <script>
     let address = location.pathname;

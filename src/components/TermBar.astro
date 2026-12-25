@@ -1,0 +1,6 @@
+---
+/** The title bar of a terminal window. */
+interface Props { path?: string }
+const { path = '~' } = Astro.props;
+---
+<p class="term-bar" aria-hidden="true"><span>guest@m0ss1: {path}</span><span class="term-buttons"><i></i><i></i><i></i></span></p>
