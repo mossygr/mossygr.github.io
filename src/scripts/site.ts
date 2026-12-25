@@ -31,16 +31,22 @@ menu?.addEventListener('keydown', (event) => {
   menu.querySelector('summary')?.focus();
 });
 
-/* The chip shows what the pin under the pointer, or the focused one, is about. */
-const chipInfo = document.querySelector<HTMLElement>('.chip-info');
-document.querySelectorAll<HTMLElement>('.pin[data-info]').forEach((pin) => {
-  const show = () => { if (chipInfo) { chipInfo.textContent = pin.dataset.info!; chipInfo.dataset.section = pin.dataset.section; } };
-  const clear = () => { if (chipInfo) { chipInfo.textContent = chipInfo.dataset.default!; delete chipInfo.dataset.section; } };
-  pin.addEventListener('pointerenter', show);
-  pin.addEventListener('focus', show);
-  pin.addEventListener('pointerleave', clear);
-  pin.addEventListener('blur', clear);
-});
+/* The greeting of the home page is decoded once, letter by letter. */
+const greeting = document.querySelector<HTMLElement>('[data-decode]');
+if (greeting && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const text = greeting.textContent!;
+  const noise = '01<>/\\|#$%&*+=?';
+  const started = performance.now();
+  // Screen readers get the text as it is, not the noise.
+  greeting.setAttribute('aria-label', text);
+  const step = (now: number) => {
+    const known = Math.floor((now - started) / 55);
+    greeting.textContent = [...text].map((letter, index) => (index < known || letter === ' ' ? letter : noise[Math.floor(Math.random() * noise.length)])).join('');
+    if (known < text.length) requestAnimationFrame(step);
+    else greeting.removeAttribute('aria-label');
+  };
+  requestAnimationFrame(step);
+}
 
 /* An early version of the site installed a service worker that kept old pages. Remove it where it survives. */
 if ('serviceWorker' in navigator) {

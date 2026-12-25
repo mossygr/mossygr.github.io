@@ -96,6 +96,11 @@ document.querySelectorAll<HTMLElement>('[data-console]').forEach((box) => {
   async function update() {
     const mine = ++turn;
     const query = input.value;
+    if (!query.trim() && 'quiet' in box.dataset) {
+      list.replaceChildren();
+      status.textContent = '';
+      return;
+    }
     try {
       const answer = (await command(query, type)) ?? {
         rows: search(await load(), query).map((hit): Row => ({
@@ -169,10 +174,16 @@ document.querySelectorAll<HTMLElement>('[data-console]').forEach((box) => {
   }
 });
 
-/* The dialog: from the button, "/" or Ctrl+K. */
+/* From the button, "/" or Ctrl+K: the command line of the page if it has one, otherwise the dialog. */
 const dialog = document.querySelector<HTMLDialogElement>('#console')!;
+const inPage = document.querySelector<HTMLInputElement>('main [data-console] input');
 function open() {
   if (dialog.open) return;
+  if (inPage) {
+    inPage.focus({ preventScroll: true });
+    inPage.scrollIntoView({ block: 'center' });
+    return;
+  }
   dialog.showModal();
   dialog.querySelector('[data-console]')?.dispatchEvent(new Event('console:show'));
 }

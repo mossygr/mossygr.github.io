@@ -1,0 +1,22 @@
+---
+/**
+ * Articles the way `ls -lt` lists files: date, kind, name. It stays readable
+ * whether it holds six lines or six hundred.
+ */
+import { sections, type Language } from '../config/site';
+import { formatDay, type Doc } from '../lib/content';
+interface Props { docs: Doc[]; lang: Language }
+const { docs, lang } = Astro.props;
+---
+<ol class="listing">
+  {docs.map((doc) => (
+    <li>
+      <a class="entry" href={doc.href} data-section={doc.data.section}>
+        <time datetime={doc.data.date.toISOString()}>{formatDay(doc.data.date)}</time>
+        <span class="entry-kind">{sections[doc.data.section][lang].one}</span>
+        <strong>{doc.name}</strong>
+        <span class="entry-about">{doc.data.description}</span>
+      </a>
+    </li>
+  ))}
+</ol>

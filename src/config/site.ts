@@ -9,7 +9,7 @@ export const site = {
 
 export const prefix = (lang: Language) => (lang === 'en' ? '/en/' : '/');
 
-/** The three kinds of article. The order is the order of the pins on the home page. */
+/** The three kinds of article, in the order of the menu. */
 export const sections = {
   build: {
     path: 'projects/',
@@ -23,8 +23,8 @@ export const sections = {
   },
   lab: {
     path: 'labs/',
-    el: { name: 'Labs', one: 'Lab', lead: 'Από εδώ ξεκίνησε το site: οι πρώτες, πολύ αρχάριες ασκήσεις μου στο Hack The Box και το TryHackMe.' },
-    en: { name: 'Labs', one: 'Lab', lead: 'Where this site began: my first, very beginner exercises on Hack The Box and TryHackMe.' },
+    el: { name: 'Labs', one: 'Lab', lead: 'Ασκήσεις ασφάλειας για αρχάριους: labs που κατεβάζεις και λύνεις στον υπολογιστή σου, και οι πρώτες μου ασκήσεις στο Hack The Box και το TryHackMe.' },
+    en: { name: 'Labs', one: 'Lab', lead: 'Security exercises for beginners: labs you download and solve on your own computer, and my first exercises on Hack The Box and TryHackMe.' },
   },
 } as const;
 export type Section = keyof typeof sections;
@@ -32,11 +32,11 @@ export const sectionKeys = Object.keys(sections) as Section[];
 
 const el = {
   locale: 'el-GR',
-  tagline: 'Φτιάχνω, σπάω και γράφω πώς',
-  description: 'Κατασκευές με ESP32 και Raspberry Pi, οδηγοί βήμα βήμα και τα πρώτα labs ασφάλειας, γραμμένα απλά στα ελληνικά.',
-  heroLead: 'Ρομπότ με ESP32, κατασκευές με Raspberry Pi και τα πρώτα μου labs στο Hack The Box και το TryHackMe. Κάθε ακροδέκτης είναι ένα άρθρο: διάλεξε έναν.',
-  chipHint: 'Πέρνα πάνω από έναν ακροδέκτη για να δεις τι κρύβει.',
-  nextPin: 'εδώ μπαίνει το επόμενο lab',
+  tagline: 'Hardware, Linux και ασφάλεια, βήμα βήμα',
+  description: 'Κατασκευές με ESP32 και Raspberry Pi, οδηγοί βήμα βήμα και labs ασφάλειας για αρχάριους, γραμμένα απλά στα ελληνικά.',
+  heroLead: 'Μπήκες. Εδώ είναι όλα ξεκλείδωτα: ρομπότ με ESP32, κατασκευές με Raspberry Pi και labs ασφάλειας, βήμα βήμα και με απλά λόγια.',
+  newest: 'Τα πιο καινούρια',
+  allOf: (n: number) => `Δες και τα ${n} άρθρα`,
   home: 'Αρχική',
   all: 'Όλα',
   allTitle: 'Όλα τα άρθρα',
@@ -80,6 +80,7 @@ const el = {
   source: 'Κώδικας στο GitHub',
   oldNote: (year: number) => `Γράφτηκε το ${year}: εκδόσεις και μενού μπορεί να έχουν αλλάξει.`,
   labNote: (platform: string) => `Δοκίμασέ τα μόνο στις μηχανές εξάσκησης του ${platform}, ποτέ σε ξένο σύστημα.`,
+  ownLabNote: (platform: string) => `Δοκίμασέ τα μόνο στο δικό σου αντίγραφο του ${platform}, ποτέ σε ξένο site.`,
   partialNote: 'Σύντομες σημειώσεις: δεν καλύπτουν ολόκληρη την άσκηση.',
   minutes: (n: number) => (n === 1 ? '1 λεπτό' : `${n} λεπτά`),
   articles: (n: number) => (n === 1 ? '1 άρθρο' : `${n} άρθρα`),
@@ -87,11 +88,11 @@ const el = {
 
 const en: typeof el = {
   locale: 'en-GB',
-  tagline: 'I build it, break it and write it down',
-  description: 'ESP32 and Raspberry Pi builds, step-by-step guides and first security labs, written in plain words.',
-  heroLead: 'Robots with an ESP32, Raspberry Pi builds and my first labs on Hack The Box and TryHackMe. Every pin is an article: pick one.',
-  chipHint: 'Point at a pin to see what it hides.',
-  nextPin: 'the next lab goes here',
+  tagline: 'Hardware, Linux and security, step by step',
+  description: 'ESP32 and Raspberry Pi builds, step-by-step guides and security labs for beginners, written in plain words.',
+  heroLead: 'You are in. Everything here is unlocked: robots with an ESP32, Raspberry Pi builds and security labs, step by step and in plain words.',
+  newest: 'Newest',
+  allOf: (n: number) => `See all ${n} articles`,
   home: 'Home',
   all: 'All',
   allTitle: 'All articles',
@@ -135,6 +136,7 @@ const en: typeof el = {
   source: 'Source on GitHub',
   oldNote: (year: number) => `Written in ${year}: versions and menus may have changed.`,
   labNote: (platform: string) => `Only try this on the ${platform} practice machines, never on someone else’s system.`,
+  ownLabNote: (platform: string) => `Only try this on your own copy of ${platform}, never on someone else’s site.`,
   partialNote: 'Short notes: they do not cover the whole exercise.',
   minutes: (n: number) => (n === 1 ? '1 minute' : `${n} minutes`),
   articles: (n: number) => (n === 1 ? '1 article' : `${n} articles`),

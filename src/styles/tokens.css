@@ -9,6 +9,7 @@
   --line-2: #4f8f77;
   --ink: #ecf4ee; /* silkscreen */
   --ink-2: #a9c6b8;
+  --phosphor: #7ff0a8; /* prompts and the cursor */
   --accent: #e8b84a; /* gold pads */
   --on-accent: #191302;
 
@@ -51,6 +52,7 @@
   --line-2: #83948a;
   --ink: #17211c;
   --ink-2: #49584f;
+  --phosphor: #0a6b3d;
   --accent: #0a6b3d; /* wires */
   --on-accent: #ffffff;
 

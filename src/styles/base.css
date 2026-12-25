@@ -28,6 +28,10 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .icon { display: block; flex: none; }
 
+.prompt { overflow-x: auto; color: var(--ink); font: 500 16px/1.5 var(--mono); white-space: nowrap; scrollbar-width: none; }
+.prompt span { color: var(--phosphor); }
+.prompt b { font-weight: inherit; }
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -70,5 +74,5 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  a, button, .pin-label, .pin-lead::before { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  a, button { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s; }
 }

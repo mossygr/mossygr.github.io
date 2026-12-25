@@ -15,7 +15,7 @@ const docs = defineCollection({
   schema: z
     .object({
       title: z.string(),
-      /** Name on the chip and in menus, when the title is long. */
+      /** Name in listings and menus, when the title is long. */
       short: z.string().optional(),
       description: z.string(),
       section: z.enum(['build', 'guide', 'lab']),
@@ -30,7 +30,8 @@ const docs = defineCollection({
       lab: z
         .object({
           platform: z.string(),
-          kind: z.enum(['machine', 'challenge', 'room']),
+          /** `download` is a lab the reader runs on their own computer. */
+          kind: z.enum(['machine', 'challenge', 'room', 'download']),
           topic: z.string(),
           tools: z.array(z.string()).default([]),
           partial: z.boolean().default(false),
