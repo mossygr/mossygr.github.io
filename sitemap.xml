@@ -6,6 +6,9 @@
 <url><loc>https://mossygr.github.io/labs/</loc></url>
 <url><loc>https://mossygr.github.io/archives/</loc></url>
 <url><loc>https://mossygr.github.io/tags/</loc></url>
+<url><loc>https://mossygr.github.io/tags/owasp-juice-shop/</loc></url>
+<url><loc>https://mossygr.github.io/tags/web/</loc></url>
+<url><loc>https://mossygr.github.io/tags/docker/</loc></url>
 <url><loc>https://mossygr.github.io/tags/kodi/</loc></url>
 <url><loc>https://mossygr.github.io/tags/magentatv/</loc></url>
 <url><loc>https://mossygr.github.io/tags/raspberry-pi/</loc></url>
@@ -21,9 +24,9 @@
 <url><loc>https://mossygr.github.io/tags/reversing/</loc></url>
 <url><loc>https://mossygr.github.io/tags/hack-the-box/</loc></url>
 <url><loc>https://mossygr.github.io/tags/windows/</loc></url>
-<url><loc>https://mossygr.github.io/tags/web/</loc></url>
 <url><loc>https://mossygr.github.io/tags/crypto/</loc></url>
 <url><loc>https://mossygr.github.io/tags/linux/</loc></url>
+<url><loc>https://mossygr.github.io/posts/juice-shop/</loc><lastmod>2026-12-25T10:00:00.000Z</lastmod></url>
 <url><loc>https://mossygr.github.io/posts/magentatv-kodi/</loc><lastmod>2026-12-24T10:00:00.000Z</lastmod></url>
 <url><loc>https://mossygr.github.io/posts/gpi-case-2w-pi-zero-w-recalbox/</loc><lastmod>2026-10-22T20:30:00.000Z</lastmod></url>
 <url><loc>https://mossygr.github.io/robot/</loc><lastmod>2026-10-21T13:28:31.000Z</lastmod></url>
@@ -43,6 +46,9 @@
 <url><loc>https://mossygr.github.io/en/labs/</loc></url>
 <url><loc>https://mossygr.github.io/en/archives/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/</loc></url>
+<url><loc>https://mossygr.github.io/en/tags/owasp-juice-shop/</loc></url>
+<url><loc>https://mossygr.github.io/en/tags/web/</loc></url>
+<url><loc>https://mossygr.github.io/en/tags/docker/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/kodi/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/magentatv/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/raspberry-pi/</loc></url>
@@ -58,9 +64,9 @@
 <url><loc>https://mossygr.github.io/en/tags/reversing/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/hack-the-box/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/windows/</loc></url>
-<url><loc>https://mossygr.github.io/en/tags/web/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/crypto/</loc></url>
 <url><loc>https://mossygr.github.io/en/tags/linux/</loc></url>
+<url><loc>https://mossygr.github.io/en/posts/juice-shop/</loc><lastmod>2026-12-25T10:00:00.000Z</lastmod></url>
 <url><loc>https://mossygr.github.io/en/posts/magentatv-kodi/</loc><lastmod>2026-12-24T10:00:00.000Z</lastmod></url>
 <url><loc>https://mossygr.github.io/en/posts/gpi-case-2w-pi-zero-w-recalbox/</loc><lastmod>2026-10-22T20:30:00.000Z</lastmod></url>
 <url><loc>https://mossygr.github.io/en/robot/</loc><lastmod>2026-10-21T13:28:31.000Z</lastmod></url>
