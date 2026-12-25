@@ -3,7 +3,7 @@ title: "Brutus: from SSH brute force to persistence, in two logs"
 short: "Brutus"
 description: "A Hack The Box Sherlock: how auth.log and wtmp show who got in by brute force, what they left behind and what cannot be proven."
 section: lab
-date: "2026-12-25T23:50:00+02:00"
+date: "2026-12-12T19:00:00+02:00"
 tags: [Linux, Forensics]
 image:
   path: /assets/img/brutus/sessions.webp

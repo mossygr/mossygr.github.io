@@ -3,7 +3,7 @@ title: "Brutus: από το SSH brute force στο persistence, με δύο logs
 short: "Brutus"
 description: "Sherlock του Hack The Box: πώς το auth.log και το wtmp δείχνουν ποιος μπήκε με brute force, τι άφησε πίσω του και τι δεν μπορούμε να αποδείξουμε."
 section: lab
-date: "2026-12-25T23:50:00+02:00"
+date: "2026-12-12T19:00:00+02:00"
 tags: [Linux, Forensics]
 image:
   path: /assets/img/brutus/sessions.webp

@@ -3,7 +3,7 @@ title: "Juice Shop: your first lab, step by step"
 short: "Juice Shop"
 description: "We download a shop that is broken on purpose, run it on our own computer and solve three easy missions with nothing but the browser."
 section: lab
-date: "2026-12-25T12:00:00+02:00"
+date: "2026-11-30T19:00:00+02:00"
 tags: [Docker]
 image:
   path: /assets/img/juice-shop/start.webp
