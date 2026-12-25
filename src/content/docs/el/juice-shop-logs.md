@@ -3,7 +3,7 @@ title: "Juice Shop, blue team: τι άφησε το pentest στα logs"
 short: "Juice Shop: logs"
 description: "Log analysis στο access log του Juice Shop μετά το pentest: τι φαίνεται, τι λείπει, γιατί λείπει και πώς κλείνει το blind spot."
 section: lab
-date: "2026-12-25T19:00:00+02:00"
+date: "2026-12-26T00:00:00+02:00"
 tags: [Web]
 image:
   path: /assets/img/juice-shop-logs/order.webp

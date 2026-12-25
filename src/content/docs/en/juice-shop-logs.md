@@ -3,7 +3,7 @@ title: "Juice Shop, blue team: what the pentest left in the logs"
 short: "Juice Shop: logs"
 description: "Log analysis of the Juice Shop access log after the pentest: what shows, what is missing, why it is missing and how to close the blind spot."
 section: lab
-date: "2026-12-25T19:00:00+02:00"
+date: "2026-12-26T00:00:00+02:00"
 tags: [Web]
 image:
   path: /assets/img/juice-shop-logs/order.webp
