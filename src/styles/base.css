@@ -1,0 +1,74 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--topbar) + 24px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17.5px/1.65 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+main { flex: 1; outline: none; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--display); line-height: 1.22; text-wrap: balance; overflow-wrap: break-word; }
+p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; }
+a { color: inherit; text-underline-offset: 0.18em; }
+img, svg { max-width: 100%; }
+img { height: auto; }
+button, input { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+[hidden] { display: none !important; }
+
+.wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { display: block; flex: none; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 17px/1.3 var(--display);
+  text-decoration: none;
+}
+.button:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+.button-plain { border-color: var(--line-2); background: none; color: var(--ink); }
+.button-plain:hover { border-color: var(--accent); background: none; }
+
+.note {
+  position: relative;
+  padding: 14px 18px 14px 52px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raise);
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.note::before {
+  content: '!';
+  position: absolute;
+  top: 15px;
+  left: 17px;
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font: 700 14px/18px var(--display);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  a, button, .pin-label, .pin-lead::before { transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s; }
+}

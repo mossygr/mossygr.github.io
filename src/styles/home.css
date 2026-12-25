@@ -1,0 +1,98 @@
+.hero { padding-top: clamp(40px, 6vw, 76px); }
+.hero h1 { font-size: clamp(2.05rem, 5.7vw, 4.15rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.012em; }
+.hero h1 a { text-decoration-color: var(--section); text-decoration-thickness: 0.085em; text-underline-offset: 0.15em; }
+.hero h1 a:hover { color: var(--section); }
+.hero-lead { max-width: 62ch; margin-top: 22px; color: var(--ink-2); font-size: 1.14rem; }
+
+/* The pinout */
+.pinout { --row: 56px; --number: 38px; --lead: 52px; display: grid; grid-template-columns: minmax(0, 1fr) 264px minmax(0, 1fr); margin-top: clamp(36px, 5vw, 60px); }
+.chip { position: relative; z-index: 0; grid-area: 1 / 2; display: flex; flex-direction: column; align-items: center; padding: 58px 46px 20px; border: 2px solid var(--chip-edge); border-radius: 7px; background: var(--chip); color: var(--chip-ink-2); text-align: center; }
+.chip::before { content: ''; position: absolute; top: -2px; left: 50%; width: 46px; height: 23px; margin-left: -23px; border: 2px solid var(--chip-edge); border-top-color: var(--bg); border-radius: 0 0 23px 23px; background: var(--bg); }
+.chip-ref { position: absolute; bottom: calc(100% + 8px); left: 2px; color: var(--ink-2); font: 500 15px/1 var(--mono); }
+.chip-name { color: var(--chip-ink); font: 700 36px/1 var(--display); }
+.chip-code { margin-top: 12px; font: 500 15px/1.45 var(--mono); }
+.chip-info { display: grid; flex: 1; align-content: center; min-height: 0; margin-top: 14px; overflow: hidden; color: var(--chip-ink-2); font-size: 15px; line-height: 1.5; }
+.chip-info[data-section] { color: var(--chip-ink); }
+
+.pins { grid-row: 1; z-index: 1; display: flex; flex-direction: column; padding: 14px 0; list-style: none; }
+.pins-left { grid-column: 1; margin-right: calc(var(--number) * -1); }
+.pins-right { grid-column: 3; flex-direction: column-reverse; margin-left: calc(var(--number) * -1); }
+.pins li { height: var(--row); }
+.pin { display: flex; align-items: center; height: 100%; text-decoration: none; }
+.pins-left .pin { flex-direction: row-reverse; }
+.pin-number { flex: none; width: var(--number); color: var(--chip-ink-2); font: 500 14px/1 var(--mono); text-align: center; }
+/* A tinned leg next to the body, then the coloured lead. */
+.pin-lead { position: relative; flex: none; width: var(--lead); height: 14px; }
+.pin-lead::before, .pin-lead::after { content: ''; position: absolute; }
+.pin-lead::before { inset: 5px 0; background: var(--section, var(--line-2)); }
+.pin-lead::after { top: 0; bottom: 0; width: 17px; background: var(--leg); }
+.pins-left .pin-lead::after { right: 0; border-radius: 2px 0 0 2px; }
+.pins-right .pin-lead::after { left: 0; border-radius: 0 2px 2px 0; }
+.pin-label { flex: none; padding: 7px 13px; border: 2px solid var(--section, var(--line-2)); border-radius: 3px; background: var(--section); color: var(--on-section); font: 600 17px/1.2 var(--display); white-space: nowrap; }
+.pin-detail { overflow: hidden; padding: 0 14px; color: var(--ink-2); font-size: 15px; line-height: 1.35; text-wrap: balance; }
+.pins-left .pin-detail { text-align: right; }
+a.pin:hover .pin-label, a.pin:focus-visible .pin-label { box-shadow: 0 0 0 4px color-mix(in srgb, var(--section) 38%, transparent); }
+a.pin:hover .pin-detail { color: var(--ink); }
+a.pin:focus-visible { outline-offset: -4px; }
+.pin-nc .pin-label { border-style: dashed; background: none; color: var(--ink-2); }
+.pin-nc abbr { text-decoration: none; }
+[data-theme='light'] .pin-label { background: var(--raise); color: var(--section, var(--ink-2)); }
+[data-theme='light'] .pin-lead::after { inset-block: 6px; }
+[data-theme='light'] .pin-lead::before { inset-block: 6px; }
+[data-theme='light'] a.pin:hover .pin-label, [data-theme='light'] a.pin:focus-visible .pin-label { background: var(--section); color: var(--on-section); }
+
+@media (max-width: 1099px) {
+  .pinout { --lead: 30px; grid-template-columns: minmax(0, 1fr) 200px minmax(0, 1fr); }
+  .chip { padding-inline: 38px; }
+  .chip-info { display: none; }
+  .pin-detail { display: none; }
+}
+/* On a phone the chip turns into one long row of pins. */
+@media (max-width: 799px) {
+  .pinout { --row: auto; --lead: 26px; --number: 40px; grid-template-columns: 46px minmax(0, 1fr); }
+  .chip { grid-area: 1 / 1 / 3 / 2; justify-content: flex-start; padding: 0; }
+  .chip::before { width: 20px; height: 10px; margin-left: -10px; }
+  .chip-ref, .chip-name, .chip-code { display: none; }
+  .pins { padding: 0; }
+  .pins-left { grid-area: 1 / 2; margin: 0 0 0 calc(var(--number) * -1 - 3px); padding-top: 18px; }
+  .pins-right { grid-area: 2 / 2; flex-direction: column; margin: 0 0 0 calc(var(--number) * -1 - 3px); padding-bottom: 12px; }
+  .pins-left .pin { flex-direction: row; }
+  .pins-left .pin-lead::after { right: auto; left: 0; border-radius: 0 2px 2px 0; }
+  .pins li { min-height: 52px; }
+  .pin { min-height: 52px; padding-block: 5px; }
+  .pin-detail { display: block; }
+  .pins-left .pin-detail { text-align: left; }
+}
+@media (max-width: 479px) {
+  .pin { display: grid; grid-template-columns: var(--number) var(--lead) minmax(0, 1fr); align-items: start; padding-block: 8px; }
+  .pin-number { padding-top: 13px; }
+  .pin-lead { margin-top: 12px; }
+  .pin-label { justify-self: start; white-space: normal; }
+  .pin-detail { grid-column: 3; padding: 5px 0 4px 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pin-lead { transform-origin: left; animation: solder 0.32s calc(var(--pin) * 38ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .pins-left .pin-lead { transform-origin: right; }
+  @keyframes solder { from { transform: scaleX(0); } }
+}
+
+/* The robot, with its real wiring diagram */
+.feature { margin-top: clamp(64px, 9vw, 112px); border-block: 1px solid var(--line); background: var(--raise); }
+.feature .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: center; gap: clamp(28px, 5vw, 64px); padding-block: clamp(36px, 5vw, 60px); }
+.feature h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.feature-text p { margin-top: 16px; }
+.feature-text ul { display: grid; gap: 7px; margin: 20px 0 26px; list-style: none; color: var(--ink-2); }
+.feature-text li { position: relative; padding-left: 26px; }
+.feature-text li::before { content: ''; position: absolute; top: 0.52em; left: 2px; width: 11px; height: 11px; border: 3px solid var(--accent); border-radius: 50%; }
+.feature-wiring { display: block; }
+.feature-wiring svg { display: block; width: 100%; height: auto; }
+
+.block { margin-top: clamp(64px, 9vw, 104px); }
+.block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+.block-head h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+.block-head a { color: var(--accent); }
+.block-lead { max-width: 64ch; margin-top: 10px; color: var(--ink-2); }
+.block .rows, .block .labs { margin-top: 26px; }
+@media (max-width: 799px) {
+  .feature .wrap { grid-template-columns: minmax(0, 1fr); }
+}

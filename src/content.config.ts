@@ -1,22 +1,46 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+
+/**
+ * One file per article and language: src/content/docs/el/<name>.md and, once it
+ * is translated, src/content/docs/en/<name>.md. The shared <name> links the two.
+ */
 const docs = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
-  schema: z.object({
-    key: z.string(), lang: z.enum(['el', 'en']),
-    type: z.enum(['article', 'guide', 'project']).default('article'),
-    title: z.string(), description: z.string().default(''), date: z.coerce.date(),
-    permalink: z.string().startsWith('/').endsWith('/'),
-    categories: z.array(z.string()).default([]), tags: z.array(z.string()).default([]),
-    image: z.object({ path: z.string(), alt: z.string().default('') }).optional(),
-    pin: z.boolean().default(false), toc: z.boolean().default(true),
-    materials: z.array(z.object({ name: z.string(), quantity: z.string().optional(), note: z.string().optional() })).optional(),
-    cost: z.object({ amount: z.number().nonnegative(), currency: z.string(), asOf: z.string(), note: z.string().optional() }).optional(),
-    wiring: z.array(z.object({ from: z.string(), to: z.string(), note: z.string().optional() })).optional(),
-    steps: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
-    downloads: z.array(z.object({ title: z.string(), href: z.string(), note: z.string().optional() })).optional(),
-    troubleshooting: z.array(z.object({ problem: z.string(), solution: z.string() })).optional(),
+  loader: glob({
+    base: './src/content/docs',
+    pattern: '{el,en}/*.{md,mdx}',
+    generateId: ({ entry }) => entry.replace(/\.mdx?$/, ''),
   }),
+  schema: z
+    .object({
+      title: z.string(),
+      /** Name on the chip and in menus, when the title is long. */
+      short: z.string().optional(),
+      description: z.string(),
+      section: z.enum(['build', 'guide', 'lab']),
+      date: z.coerce.date(),
+      /** Never change this after publishing. Without it: /posts/<name>/ */
+      permalink: z.string().startsWith('/').endsWith('/').optional(),
+      tags: z.array(z.string()).default([]),
+      featured: z.boolean().default(false),
+      /** Visible in `npm run dev`, left out of the published site. */
+      draft: z.boolean().default(false),
+      image: z.object({ path: z.string().startsWith('/'), alt: z.string().min(1) }).optional(),
+      lab: z
+        .object({
+          platform: z.string(),
+          kind: z.enum(['machine', 'challenge', 'room']),
+          topic: z.string(),
+          tools: z.array(z.string()).default([]),
+          partial: z.boolean().default(false),
+        })
+        .optional(),
+    })
+    .strict()
+    .refine((data) => (data.section === 'lab') === Boolean(data.lab), {
+      message: 'An article in the "lab" section needs a lab: block, and only labs have one.',
+    }),
 });
+
 export const collections = { docs };

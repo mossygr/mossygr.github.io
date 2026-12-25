@@ -1,0 +1,17 @@
+---
+import Labs from '../components/Labs.astro';
+import Rows from '../components/Rows.astro';
+import { text } from '../config/site';
+import Board from '../layouts/Board.astro';
+import type { Route } from '../lib/routes';
+
+interface Props { route: Extract<Route, { view: 'list' }> }
+const { path, alternate, lang, title, description, docs, section } = Astro.props.route;
+const all = path.endsWith('/archives/');
+---
+<Board title={title} description={description} lang={lang} path={path} alternate={alternate} current={section ?? (all ? 'all' : undefined)}>
+  <div class="wrap page">
+    <header class="page-head"><h1>{title}</h1><p>{description}</p><p class="page-count">{text[lang].articles(docs.length)}</p></header>
+    {section === 'lab' ? <Labs docs={docs} lang={lang}/> : <Rows docs={docs} lang={lang} showSection={!section}/>}
+  </div>
+</Board>

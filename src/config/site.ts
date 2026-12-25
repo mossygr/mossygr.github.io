@@ -1,7 +1,144 @@
-export type Language = 'el' | 'en';
-export const site = { name: 'm0ss1', url: 'https://mossygr.github.io', github: 'https://github.com/mossygr/mossygr.github.io' };
-export const text = {
- el: { home:'Επισκόπηση', guides:'Τεχνικοί οδηγοί', projects:'Projects', categories:'Κατηγορίες', archives:'Όλα τα άρθρα', tags:'Ετικέτες', search:'Αναζήτηση', searchHint:'Αναζήτησε οδηγούς, κώδικα, projects…', onPage:'Σε αυτή τη σελίδα', menu:'Πλοήγηση', close:'Κλείσιμο', theme:'Αλλαγή εμφάνισης', skip:'Μετάβαση στο περιεχόμενο', recent:'Πρόσφατες προσθήκες', read:'Άνοιγμα οδηγού', updated:'Δημοσίευση', copy:'Αντιγραφή', copied:'Αντιγράφηκε', empty:'Δεν βρέθηκαν αποτελέσματα.', searching:'Αναζήτηση…', searchError:'Η αναζήτηση δεν είναι διαθέσιμη. Δοκίμασε ξανά.', all:'Εξερεύνηση όλων', materials:'Υλικά κατασκευής', wiring:'Συνδεσμολογία', steps:'Βήματα', downloads:'Αρχεία λήψης', troubleshooting:'Αντιμετώπιση προβλημάτων' },
- en: { home:'Overview', guides:'Technical guides', projects:'Projects', categories:'Categories', archives:'All articles', tags:'Tags', search:'Search', searchHint:'Search guides, code, projects…', onPage:'On this page', menu:'Navigation', close:'Close', theme:'Toggle appearance', skip:'Skip to content', recent:'Recently added', read:'Open guide', updated:'Published', copy:'Copy', copied:'Copied', empty:'No results found.', searching:'Searching…', searchError:'Search is unavailable. Please try again.', all:'Explore all', materials:'Bill of materials', wiring:'Wiring', steps:'Steps', downloads:'Downloads', troubleshooting:'Troubleshooting' },
+export const languages = ['el', 'en'] as const;
+export type Language = (typeof languages)[number];
+
+export const site = {
+  name: 'm0ss1',
+  url: 'https://mossygr.github.io',
+  repository: 'https://github.com/mossygr/mossygr.github.io',
+};
+
+export const prefix = (lang: Language) => (lang === 'en' ? '/en/' : '/');
+
+/** The three kinds of article. The order is the order of the pins on the home page. */
+export const sections = {
+  build: {
+    path: 'projects/',
+    el: { name: 'Κατασκευές', one: 'Κατασκευή', lead: 'Ρομπότ, φορητές κονσόλες και ό,τι άλλο έχει καλώδια.' },
+    en: { name: 'Builds', one: 'Build', lead: 'Robots, handheld consoles and anything else with wires.' },
+  },
+  guide: {
+    path: 'guides/',
+    el: { name: 'Οδηγοί', one: 'Οδηγός', lead: 'Εγκαταστάσεις και ρυθμίσεις βήμα βήμα, με εικόνες.' },
+    en: { name: 'Guides', one: 'Guide', lead: 'Installing and setting things up, step by step, with pictures.' },
+  },
+  lab: {
+    path: 'labs/',
+    el: { name: 'Labs', one: 'Lab', lead: 'Από εδώ ξεκίνησε το site: οι πρώτες, πολύ αρχάριες ασκήσεις μου στο Hack The Box και το TryHackMe.' },
+    en: { name: 'Labs', one: 'Lab', lead: 'Where this site began: my first, very beginner exercises on Hack The Box and TryHackMe.' },
+  },
 } as const;
-export const prefix = (lang: Language) => lang === 'en' ? '/en/' : '/';
+export type Section = keyof typeof sections;
+export const sectionKeys = Object.keys(sections) as Section[];
+
+const el = {
+  locale: 'el-GR',
+  tagline: 'Φτιάχνω, σπάω και γράφω πώς',
+  description: 'Κατασκευές με ESP32 και Raspberry Pi, οδηγοί βήμα βήμα και τα πρώτα labs ασφάλειας, γραμμένα απλά στα ελληνικά.',
+  heroLead: 'Ρομπότ με ESP32, κατασκευές με Raspberry Pi και τα πρώτα μου labs στο Hack The Box και το TryHackMe. Κάθε ακροδέκτης είναι ένα άρθρο: διάλεξε έναν.',
+  chipHint: 'Πέρνα πάνω από έναν ακροδέκτη για να δεις τι κρύβει.',
+  nextPin: 'εδώ μπαίνει το επόμενο lab',
+  home: 'Αρχική',
+  all: 'Όλα',
+  allTitle: 'Όλα τα άρθρα',
+  allLead: 'Ό,τι έχω γράψει, από το πιο καινούριο ως το πιο παλιό.',
+  topics: 'Θέματα',
+  topicsLead: 'Διάλεξε πλακέτα, εργαλείο ή πλατφόρμα.',
+  topicLead: 'Άρθρα για το θέμα',
+  search: 'Αναζήτηση',
+  searchHint: 'ψάξε κάτι ή γράψε help',
+  searchLead: 'Ψάχνει σε όλα τα άρθρα, και χωρίς τόνους.',
+  searchKeys: '↑ ↓ για κίνηση, Enter για άνοιγμα, Esc για κλείσιμο',
+  searchEmpty: 'Δεν βρέθηκε κάτι. Δοκίμασε λιγότερες ή πιο σύντομες λέξεις.',
+  searchError: 'Η αναζήτηση δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.',
+  searchOff: 'Η αναζήτηση χρειάζεται JavaScript.',
+  skip: 'Μετάβαση στο περιεχόμενο',
+  menu: 'Μενού',
+  close: 'Κλείσιμο',
+  toLight: 'Φωτεινή όψη: σχηματικό',
+  toDark: 'Σκούρα όψη: πλακέτα',
+  switchLanguage: 'Read this in English',
+  otherHome: 'English home page',
+  contents: 'Σε αυτή τη σελίδα',
+  copy: 'Αντιγραφή',
+  copied: 'Αντιγράφηκε',
+  copyManual: 'Πάτα Ctrl+C',
+  zoom: 'Μεγέθυνση εικόνας',
+  section: 'Ενότητα',
+  date: 'Ημερομηνία',
+  reading: 'Διάβασμα',
+  platform: 'Πλατφόρμα',
+  topic: 'Θέμα',
+  tools: 'Εργαλεία',
+  year: 'Έτος',
+  previous: 'Προηγούμενο',
+  next: 'Επόμενο',
+  open: 'Άνοιξε τον οδηγό',
+  robotLead: 'Ένα τετράτροχο ρομπότ με κάμερα, που το οδηγείς από τον browser του κινητού. Στον οδηγό το διάγραμμα ζουμάρει και κάθε καλώδιο φωτίζεται από άκρη σε άκρη.',
+  robotFacts: ['36 συνδέσεις σε πίνακα', '7 αρχεία κώδικα με εξήγηση', 'έτοιμο firmware για λήψη'],
+  featuredTitle: 'Οδηγοί με εικόνες',
+  noCookies: 'Χωρίς cookies, χωρίς διαφημίσεις.',
+  source: 'Κώδικας στο GitHub',
+  oldNote: (year: number) => `Γράφτηκε το ${year}: εκδόσεις και μενού μπορεί να έχουν αλλάξει.`,
+  labNote: (platform: string) => `Δοκίμασέ τα μόνο στις μηχανές εξάσκησης του ${platform}, ποτέ σε ξένο σύστημα.`,
+  partialNote: 'Σύντομες σημειώσεις: δεν καλύπτουν ολόκληρη την άσκηση.',
+  minutes: (n: number) => (n === 1 ? '1 λεπτό' : `${n} λεπτά`),
+  articles: (n: number) => (n === 1 ? '1 άρθρο' : `${n} άρθρα`),
+};
+
+const en: typeof el = {
+  locale: 'en-GB',
+  tagline: 'I build it, break it and write it down',
+  description: 'ESP32 and Raspberry Pi builds, step-by-step guides and first security labs, written in plain words.',
+  heroLead: 'Robots with an ESP32, Raspberry Pi builds and my first labs on Hack The Box and TryHackMe. Every pin is an article: pick one.',
+  chipHint: 'Point at a pin to see what it hides.',
+  nextPin: 'the next lab goes here',
+  home: 'Home',
+  all: 'All',
+  allTitle: 'All articles',
+  allLead: 'Everything I have written, newest first.',
+  topics: 'Topics',
+  topicsLead: 'Pick a board, a tool or a platform.',
+  topicLead: 'Articles about',
+  search: 'Search',
+  searchHint: 'search, or type help',
+  searchLead: 'Looks through every article.',
+  searchKeys: '↑ ↓ to move, Enter to open, Esc to close',
+  searchEmpty: 'Nothing found. Try fewer or shorter words.',
+  searchError: 'Search did not load. Check your connection and try again.',
+  searchOff: 'Search needs JavaScript.',
+  skip: 'Skip to content',
+  menu: 'Menu',
+  close: 'Close',
+  toLight: 'Light view: schematic',
+  toDark: 'Dark view: board',
+  switchLanguage: 'Διάβασέ το στα ελληνικά',
+  otherHome: 'Ελληνική αρχική',
+  contents: 'On this page',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyManual: 'Press Ctrl+C',
+  zoom: 'Enlarge picture',
+  section: 'Section',
+  date: 'Date',
+  reading: 'Reading time',
+  platform: 'Platform',
+  topic: 'Topic',
+  tools: 'Tools',
+  year: 'Year',
+  previous: 'Previous',
+  next: 'Next',
+  open: 'Open the guide',
+  robotLead: 'A four-wheeled robot with a camera that you drive from your phone’s browser. In the guide the diagram zooms, and every wire lights up from end to end.',
+  robotFacts: ['36 connections in a table', '7 source files explained', 'firmware ready to download'],
+  featuredTitle: 'Guides with pictures',
+  noCookies: 'No cookies, no ads.',
+  source: 'Source on GitHub',
+  oldNote: (year: number) => `Written in ${year}: versions and menus may have changed.`,
+  labNote: (platform: string) => `Only try this on the ${platform} practice machines, never on someone else’s system.`,
+  partialNote: 'Short notes: they do not cover the whole exercise.',
+  minutes: (n: number) => (n === 1 ? '1 minute' : `${n} minutes`),
+  articles: (n: number) => (n === 1 ? '1 article' : `${n} articles`),
+};
+
+export const text = { el, en };
+export type Text = typeof el;

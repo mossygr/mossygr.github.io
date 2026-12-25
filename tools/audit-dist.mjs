@@ -1,313 +1,171 @@
 #!/usr/bin/env node
-/** Audit actual Astro output: routes, reciprocal metadata, links and preserved pages. */
-import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, resolve, join, relative, extname } from 'node:path';
+/** Reads the built site the way a browser would and lists everything that is broken in it. */
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { preservationManifest, sha256 } from './prepare-public.mjs';
 
-const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PROJECT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = 'https://mossygr.github.io';
 
-function walk(directory) {
-  if (!existsSync(directory)) return [];
-  return readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
-    .flatMap((entry) => entry.isDirectory() ? walk(join(directory, entry.name)) : [join(directory, entry.name)]);
-}
+const walk = (directory) => readdirSync(directory, { withFileTypes: true, recursive: true })
+  .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name)).sort();
+const isFile = (path) => existsSync(path) && statSync(path).isFile();
 
-function scalar(front, key) {
-  const found = front.match(new RegExp('^' + key + ':\\s*(.+)$', 'm'));
-  if (!found) throw new Error('Missing content frontmatter field: ' + key);
-  const value = found[1].trim();
-  if (value.startsWith('"')) return JSON.parse(value);
-  if (value.startsWith("'")) return value.slice(1, -1).replaceAll("''", "'");
-  return value;
-}
-
-function documents(root) {
-  return walk(join(root, 'src/content/docs'))
-    .filter((file) => /\.mdx?$/.test(file))
-    .map((file) => {
-      const front = readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
-      if (!front) throw new Error('Missing content frontmatter: ' + file);
-      return {
-        file: relative(root, file),
-        codePayloads: [...readFileSync(file, 'utf8').matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map(match => match[1]),
-        key: scalar(front[1], 'key'),
-        lang: scalar(front[1], 'lang'),
-        permalink: scalar(front[1], 'permalink'),
-      };
-    });
-}
-
-function decodeHtml(text) {
-  const named = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
-  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (_all, entity) => {
-    if (entity[0] !== '#') return named[entity.toLowerCase()];
-    return String.fromCodePoint(entity[1].toLowerCase() === 'x'
-      ? parseInt(entity.slice(2), 16) : Number(entity.slice(1)));
+/** The articles as they were written, with the address and the code each one should have. */
+function articles(root) {
+  return walk(join(root, 'src/content/docs')).filter((file) => /\.mdx?$/.test(file)).map((file) => {
+    const source = readFileSync(file, 'utf8');
+    const front = source.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
+    const field = (name) => front.match(new RegExp(`^${name}:\\s*["']?(.*?)["']?\\s*$`, 'm'))?.[1];
+    const lang = basename(dirname(file));
+    const key = basename(file).replace(/\.mdx?$/, '');
+    return {
+      file: relative(root, file), lang, key,
+      draft: field('draft') === 'true',
+      path: field('permalink') ?? `${lang === 'en' ? '/en' : ''}/posts/${key}/`,
+      code: [...source.matchAll(/^([ \t]*)```[^\n]*\n([\s\S]*?)^\1```/gm)].map(([, indent, code]) => trimEnd(code.replaceAll(new RegExp(`^${indent}`, 'gm'), ''))),
+    };
   });
 }
 
-function attrs(text) {
-  const result = {};
-  for (const match of text.matchAll(/([^\s=<>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
-    result[match[1].toLowerCase()] = decodeHtml(match[2] ?? match[3] ?? match[4] ?? '');
-  }
-  return result;
-}
+const trimEnd = (code) => code.replace(/\n+$/, '');
+const decode = (text) => text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|quot|apos|lt|gt|nbsp));/gi, (_, hex, number, name) =>
+  name ? { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: '\u00a0' }[name.toLowerCase()] : String.fromCodePoint(hex ? parseInt(hex, 16) : Number(number)));
 
-function nodes(html) {
-  // Inline JS search templates contain apparent HTML that is not rendered markup.
-  const markup = html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2')
-    .replace(/(<style\b[^>]*>)[\s\S]*?(<\/style>)/gi, '$1$2');
-  return [...markup.matchAll(/<([a-z][\w:.-]*)\b([^>]*)>/gi)]
-    .map((match) => ({ tag: match[1].toLowerCase(), attrs: attrs(match[2]) }));
-}
-
-function htmlFile(dist, pathname) {
-  const path = pathname.replace(/^\/+/, '');
-  const candidates = [];
-  for (const value of [decodeURIComponent(path), path]) {
-    candidates.push(join(dist, value));
-    if (!extname(value) || value.endsWith('/')) candidates.push(join(dist, value, 'index.html'));
-  }
-  if (!path) candidates.unshift(join(dist, 'index.html'));
-  return candidates.find((file) => existsSync(file) && !readdirSafeDirectory(file)) ?? null;
-}
-
-function readdirSafeDirectory(file) {
-  try { readdirSync(file); return true; } catch { return false; }
-}
-
-function languageCode(value) {
-  const lower = value.toLowerCase();
-  return lower === 'x-default' ? lower : lower.split('-')[0];
-}
-
-export function auditDist({ root = PROJECT_ROOT, dist = join(root, 'dist'), site = 'https://mossygr.github.io' } = {}) {
-  if (!existsSync(join(dist, 'index.html'))) {
-    throw new Error('No actual built dist/index.html. Run the Astro build before this audit.');
-  }
-  const origin = new URL(site).origin;
-  const docs = documents(root);
-  if (!docs.length) throw new Error('No Markdown/MDX documents found; audit cannot pass an empty content set.');
-  const manifest = preservationManifest(root);
-  const errors = [];
-  const pairs = new Map();
-  const htmlCache = new Map();
-  const hiddenPath = (pathname) => {
-    const local = pathname.replace(/^\/en(?=\/)/, '');
-    return manifest.hidden_paths.some((path) =>
-      local === path.replace(/\/$/, '') || local.startsWith(path));
-  };
-  let checkedLocalLinks = 0;
-
-  function htmlInfo(file) {
-    if (!htmlCache.has(file)) {
-      const html = readFileSync(file, 'utf8');
-      const elements = nodes(html);
-      htmlCache.set(file, {
-        html, elements,
-        ids: new Set(elements.map((node) => node.attrs.id).filter(Boolean)),
-      });
-    }
-    return htmlCache.get(file);
-  }
-
-  function checkLocal(reference, fromFile, fromUrl, context) {
-    if (!reference || /^(?:data|blob|mailto|tel|javascript):/i.test(reference)) return;
-    let url;
-    try { url = new URL(reference, fromUrl); } catch {
-      errors.push(context + ': malformed URL ' + reference); return;
-    }
-    if (url.origin !== origin || !/^https?:$/.test(url.protocol)) return;
-    checkedLocalLinks++;
-    const target = htmlFile(dist, url.pathname);
-    if (!target) {
-      errors.push(context + ': missing local target ' + url.pathname);
-      return;
-    }
-    if (url.hash && extname(target) === '.html') {
-      let fragment;
-      try { fragment = decodeURIComponent(url.hash.slice(1)); } catch { fragment = url.hash.slice(1); }
-      if (!htmlInfo(target).ids.has(fragment)) {
-        errors.push(context + ': missing anchor ' + url.pathname + '#' + fragment);
-      }
-    }
-  }
-
-  for (const doc of docs) {
-    const key = doc.key;
-    if (!pairs.has(key)) pairs.set(key, {});
-    if (pairs.get(key)[doc.lang]) errors.push('Duplicate language/key: ' + doc.lang + '/' + key);
-    pairs.get(key)[doc.lang] = doc;
-  }
-
-  for (const doc of docs) {
-    const file = htmlFile(dist, doc.permalink);
-    if (!file) { errors.push(doc.file + ': missing built document ' + doc.permalink); continue; }
-    const { html, elements } = htmlInfo(file);
-    const renderedCode = [...html.matchAll(/<pre\b[^>]*>\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi)]
-      .map(match => decodeHtml(match[1].replace(/<[^>]*>/g, '')).replace(/\n+$/, ''));
-    const expectedCode = doc.codePayloads.map(code => code.replace(/\n+$/, ''));
-    if (JSON.stringify(renderedCode) !== JSON.stringify(expectedCode)) {
-      errors.push(doc.permalink + ': rendered code blocks differ from the canonical Markdown/MDX source');
-    }
-    const htmlNode = elements.find((node) => node.tag === 'html');
-    if (!htmlNode?.attrs.lang || languageCode(htmlNode.attrs.lang) !== doc.lang) {
-      errors.push(doc.permalink + ': wrong or missing html language');
-    }
-    const canonical = elements.filter((node) => node.tag === 'link'
-      && (node.attrs.rel ?? '').split(/\s+/).includes('canonical'));
-    const expected = new URL(doc.permalink, origin).href;
-    if (canonical.length !== 1 || new URL(canonical[0]?.attrs.href ?? '/', origin).href !== expected) {
-      errors.push(doc.permalink + ': requires exactly one correct self canonical');
-    }
-    const pair = pairs.get(doc.key);
-    if (!pair.el || !pair.en) {
-      errors.push(doc.permalink + ': missing complete el/en content pair');
-      continue;
-    }
-    const required = { el: pair.el.permalink, en: pair.en.permalink, 'x-default': pair.el.permalink };
-    for (const [lang, url] of Object.entries(required)) {
-      const alternate = elements.filter((node) => node.tag === 'link'
-        && (node.attrs.rel ?? '').split(/\s+/).includes('alternate')
-        && node.attrs.hreflang && languageCode(node.attrs.hreflang) === lang);
-      if (alternate.length !== 1
-        || new URL(alternate[0]?.attrs.href ?? '/', origin).href !== new URL(url, origin).href) {
-        errors.push(doc.permalink + ': missing/incorrect reciprocal alternate ' + lang);
-      }
-      if (!htmlFile(dist, url)) errors.push(doc.permalink + ': alternate target missing ' + url);
-    }
-    const other = pair[doc.lang === 'el' ? 'en' : 'el'].permalink;
-    const visibleCounterpart = elements.some((node) => node.tag === 'a' && node.attrs.href
-      && new URL(node.attrs.href, expected).href === new URL(other, origin).href);
-    if (!visibleCounterpart) errors.push(doc.permalink + ': no actual link to the counterpart article');
-  }
-
-  const files = walk(dist);
-  for (const file of files.filter((file) => extname(file) === '.html')) {
-    const { html, elements } = htmlInfo(file);
-    let served = '/' + relative(dist, file).replaceAll('\\', '/');
-    if (served.endsWith('index.html')) served = served.slice(0, -10);
-    const pageUrl = new URL(served, origin).href;
-    for (const node of elements) {
-      for (const key of ['href', 'src', 'poster', 'xlink:href']) {
-        if (node.attrs[key]) checkLocal(node.attrs[key], file, pageUrl, served);
-      }
-      if (node.attrs.srcset && !node.attrs.srcset.trim().startsWith('data:')) {
-        for (const candidate of node.attrs.srcset.split(',')) {
-          checkLocal(candidate.trim().split(/\s+/)[0], file, pageUrl, served + ' srcset');
-        }
-      }
-    }
-    // Exact legacy utilities are not the new portal navigation; retain their original menus.
-    if (!hiddenPath(served)) for (const navigation of html.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi)) {
-      for (const node of nodes(navigation[0])) {
-        if (node.tag !== 'a' || !node.attrs.href) continue;
-        const url = new URL(node.attrs.href, pageUrl);
-        if (url.origin === origin && hiddenPath(url.pathname)) {
-          errors.push(served + ': hidden app exposed in navigation: ' + url.pathname);
-        }
-      }
-    }
-  }
-
-  for (const file of files.filter((file) => extname(file) === '.css')) {
-    const base = new URL('/' + relative(dist, file).replaceAll('\\', '/'), origin).href;
-    for (const match of readFileSync(file, 'utf8').matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)) {
-      checkLocal(match[2], file, base, relative(dist, file));
-    }
-  }
-
-  const sitemaps = files.filter((file) => /sitemap[^/]*\.xml$/.test(file));
-  if (!sitemaps.length) errors.push('No generated sitemap XML exists');
-  const sitemapLocations = new Set();
-  for (const file of sitemaps) {
-    const xml = readFileSync(file, 'utf8');
-    for (const match of xml.matchAll(/<loc>(.*?)<\/loc>/g)) {
-      const value = decodeHtml(match[1]);
-      const url = new URL(value, origin);
-      sitemapLocations.add(url.href);
-      if (hiddenPath(url.pathname)) {
-        errors.push(relative(dist, file) + ': hidden app listed in sitemap ' + url.pathname);
-      }
-      checkLocal(value, file, new URL('/', origin).href, relative(dist, file));
-    }
-  }
-  for (const doc of docs) {
-    if (!sitemapLocations.has(new URL(doc.permalink, origin).href)) {
-      errors.push(doc.permalink + ': missing from sitemap');
-    }
-  }
-
-  for (const file of files.filter((file) => /search[^/]*\.json$/.test(file))) {
-    const value = readFileSync(file, 'utf8');
-    for (const path of manifest.hidden_paths) {
-      if (value.includes('"' + path)) errors.push(relative(dist, file) + ': hidden app leaked into search data');
-    }
-  }
-
-  // Pagefind must use exactly the documentation allowlist, never scan legacy utilities.
-  const expectedRoutes = docs.map((doc) => new URL(doc.permalink, origin).href).sort();
-  for (const [name, readRoutes] of [
-    ['content-index.json', (value) => value.map((row) => row.path)],
-    ['pagefind/indexed-routes.json', (value) => value],
-  ]) {
-    const file = join(dist, name);
-    if (!existsSync(file)) {
-      errors.push('Missing explicit search allowlist: ' + name);
-      continue;
-    }
-    try {
-      const values = readRoutes(JSON.parse(readFileSync(file, 'utf8')));
-      const actual = values.map((value) => new URL(value, origin).href).sort();
-      if (JSON.stringify(actual) !== JSON.stringify(expectedRoutes)) {
-        errors.push(name + ': indexed routes must match every documentation route exactly once');
-      }
-      for (const value of actual) {
-        if (hiddenPath(new URL(value).pathname)) errors.push(name + ': hidden app indexed: ' + value);
-      }
-    } catch (error) {
-      errors.push(name + ': invalid route allowlist: ' + error.message);
-    }
-  }
-
-  for (const entry of manifest.protected_sources.filter((entry) => entry.path.startsWith('assets/'))) {
-    const file = join(dist, entry.path);
-    if (!existsSync(file) || sha256(readFileSync(file)) !== entry.sha256) {
-      errors.push('Protected download changed in built output: ' + entry.path);
-    }
-  }
-
-  for (const entry of manifest.snapshot_files) {
-    const actual = join(dist, entry.path);
-    if (!existsSync(actual) || sha256(readFileSync(actual)) !== entry.sha256) {
-      errors.push('Built compatibility snapshot is missing or modified: ' + entry.path);
-    }
-  }
+function readPage(file) {
+  const html = readFileSync(file, 'utf8');
+  const markup = html.replace(/(<(script|style)\b[^>]*>)[\s\S]*?<\/\2>/gi, '$1</$2>');
+  const elements = [...markup.matchAll(/<([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)].map(([, tag, attributes]) => ({
+    tag: tag.toLowerCase(),
+    ...Object.fromEntries([...attributes.matchAll(/([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)]
+      .map(([, name, a, b, c]) => [name.toLowerCase(), decode(a ?? b ?? c ?? '')])),
+  }));
+  const all = (tag, test = () => true) => elements.filter((element) => element.tag === tag && test(element));
+  const link = (rel) => all('link', (element) => (element.rel ?? '').split(' ').includes(rel));
   return {
-    status: errors.length ? 'fail' : 'pass',
-    builtDirectory: dist,
-    documents: docs.length,
-    languagePairs: pairs.size,
-    htmlFiles: htmlCache.size,
-    checkedLocalLinks,
-    preservedFiles: manifest.snapshot_files.length,
-    errors: [...new Set(errors)],
+    html, elements, all, link,
+    ids: new Set(elements.map((element) => element.id).filter(Boolean)),
+    noindex: all('meta', (element) => element.name === 'robots' && element.content.includes('noindex')).length > 0,
+    moved: all('meta', (element) => element['http-equiv'] === 'refresh').length > 0,
   };
+}
+
+export function auditDist({ root = PROJECT, dist = join(root, 'dist') } = {}) {
+  if (!isFile(join(dist, 'index.html'))) throw new Error('There is no dist/index.html. Build the site first.');
+  const errors = [];
+  const files = walk(dist);
+  const address = (file) => '/' + relative(dist, file).replace(/index\.html$/, '');
+  const pages = new Map(files.filter((file) => extname(file) === '.html').map((file) => [address(file), readPage(file)]));
+  const docs = articles(root);
+  let links = 0;
+
+  /** The page or file a local address leads to; external ones return undefined. */
+  function follow(reference, from, where) {
+    if (!reference || /^(?:data|blob|mailto|tel):/.test(reference)) return undefined;
+    const url = new URL(reference, SITE + encodeURI(from));
+    if (url.origin !== SITE) return undefined;
+    links++;
+    const path = decodeURIComponent(url.pathname);
+    const page = pages.get(path);
+    if (!page && !isFile(join(dist, path))) errors.push(`${where}: nothing at ${path}`);
+    else if (page && url.hash && !page.ids.has(decodeURIComponent(url.hash.slice(1)))) errors.push(`${where}: no part ${decodeURIComponent(url.hash)} in ${path}`);
+    return { path, page };
+  }
+
+  for (const [path, page] of pages) {
+    const wrong = (problem) => errors.push(`${path}: ${problem}`);
+    const canonical = page.link('canonical');
+    const lang = page.all('html')[0]?.lang;
+    if (lang !== (path.startsWith('/en/') ? 'en' : 'el')) wrong(`wrong language "${lang}"`);
+    if (canonical.length !== 1) wrong('needs exactly one canonical link');
+
+    for (const element of page.elements) {
+      for (const name of ['href', 'src', 'poster', 'xlink:href']) {
+        if (element[name] === undefined) continue;
+        const target = follow(element[name], path, path);
+        const hidden = target?.page?.noindex && !target.page.moved;
+        if (element.tag === 'a' && hidden && target.path !== path) wrong(`links to the unlisted page ${target.path}`);
+        if (element.tag === 'a' && target?.page?.moved && !page.moved) wrong(`links to the old address ${target.path}`);
+        // The footer promises no cookies and no ads: nothing may load from another site.
+        const loads = name !== 'href' || (element.tag === 'link' && !/canonical|alternate/.test(element.rel));
+        if (loads && element.tag !== 'a' && /^(?:https?:)?\/\//.test(element[name]) && !element[name].startsWith(SITE)) wrong(`loads ${element[name]} from another site`);
+      }
+    }
+    if (page.moved) {
+      const refresh = page.all('meta', (element) => element['http-equiv'] === 'refresh')[0].content.replace(/^0;url=/, '');
+      if (canonical[0]?.href !== SITE + refresh) wrong('the canonical address and the new address differ');
+      if (follow(refresh, path, path)?.page?.moved) wrong('leads to an address that has moved too');
+      continue;
+    }
+
+    if (canonical[0] && decodeURI(canonical[0].href) !== SITE + path) wrong(`canonical is ${canonical[0].href}`);
+    if (page.all('h1').length !== 1) wrong('needs exactly one h1');
+    if (!/<title>[^<]+<\/title>/.test(page.html)) wrong('has no title');
+    if (!page.all('meta', (element) => element.name === 'description')[0]?.content) wrong('has no description');
+    for (const image of page.all('img')) if (image.alt === undefined) wrong(`${image.src} has no alt text`);
+    for (const [id, count] of Object.entries(Object.groupBy(page.elements.filter((element) => element.id), (element) => element.id))) {
+      if (count.length > 1) wrong(`the id ${id} appears ${count.length} times`);
+    }
+    // Translations have to name each other, or search engines ignore both.
+    const languages = page.link('alternate').filter((element) => element.hreflang);
+    for (const alternate of languages) {
+      const target = follow(alternate.href, path, path);
+      const back = target?.page?.link('alternate').some((element) => element.hreflang === lang && element.href === canonical[0]?.href);
+      if (!back) wrong(`${target?.path} does not point back as its ${lang} version`);
+    }
+  }
+
+  for (const doc of docs) {
+    const path = decodeURI(doc.path);
+    const page = pages.get(path);
+    if (doc.draft) {
+      if (page) errors.push(`${path}: is a draft but was published`);
+      continue;
+    }
+    if (!page) { errors.push(`${doc.file}: there is no page at ${path}`); continue; }
+    const code = [...page.html.matchAll(/<pre\b[^>]*><code\b[^>]*>([\s\S]*?)<\/code><\/pre>/g)].map(([, inner]) => trimEnd(decode(inner.replace(/<[^>]*>/g, ''))));
+    if (JSON.stringify(code) !== JSON.stringify(doc.code)) errors.push(`${path}: the code on the page differs from ${doc.file}`);
+    const translated = docs.some((other) => other.key === doc.key && other.lang !== doc.lang && !other.draft);
+    if (translated && page.link('alternate').filter((element) => element.hreflang).length !== 3) errors.push(`${path}: is not linked to its translation`);
+  }
+
+  for (const file of files.filter((name) => extname(name) === '.css')) {
+    for (const [, , reference] of readFileSync(file, 'utf8').matchAll(/url\((['"]?)(.*?)\1\)/g)) follow(reference, address(file), address(file));
+  }
+
+  // The site map holds every page that should be found, and nothing else.
+  const listed = new Set([...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => decodeURI(decode(url)).replace(SITE, '')));
+  for (const [path, page] of pages) {
+    const expected = !page.noindex && !path.endsWith('/search/');
+    if (expected !== listed.has(path)) errors.push(`${path}: ${expected ? 'is missing from' : 'should not be in'} the site map`);
+  }
+  for (const path of listed) if (!pages.has(path)) errors.push(`${path}: is in the site map but does not exist`);
+
+  // Search leads to every article, and to parts that exist.
+  for (const lang of ['el', 'en']) {
+    const name = `search-index.${lang}.json`;
+    const items = JSON.parse(readFileSync(join(dist, name), 'utf8'));
+    const expected = docs.filter((doc) => doc.lang === lang && !doc.draft).map((doc) => decodeURI(doc.path));
+    if (JSON.stringify(items.map((item) => decodeURI(item.href)).sort()) !== JSON.stringify(expected.sort())) errors.push(`${name}: does not list every article once`);
+    for (const item of items) for (const [id] of item.parts) if (id) follow(`${item.href}#${encodeURIComponent(id)}`, '/', name);
+  }
+
+  // The robot's files are used to build a real machine, so they may not change by accident.
+  const checksums = join(root, 'tests/robot-checksums.json');
+  if (existsSync(checksums)) {
+    for (const [path, sum] of Object.entries(JSON.parse(readFileSync(checksums, 'utf8')))) {
+      const file = path.startsWith('public/') ? join(dist, path.slice(7)) : join(root, path);
+      if (!isFile(file) || createHash('sha256').update(readFileSync(file)).digest('hex') !== sum) errors.push(`${path}: changed`);
+    }
+  }
+  return { articles: docs.length, pages: pages.size, links, errors: [...new Set(errors)] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try {
-    const flag = process.argv.indexOf('--dist');
-    const dist = flag >= 0 ? resolve(process.argv[flag + 1]) : undefined;
-    const report = auditDist({ dist });
-    mkdirSync(join(PROJECT_ROOT, 'work-notes'), { recursive: true });
-    writeFileSync(join(PROJECT_ROOT, 'work-notes/DIST_AUDIT.json'), JSON.stringify(report, null, 2) + '\n');
-    console.log(JSON.stringify(report, null, 2));
-    if (report.status !== 'pass') process.exitCode = 1;
-  } catch (error) {
-    console.error('AUDIT NOT PASSED: ' + error.message);
-    process.exitCode = 1;
-  }
+  const { errors, ...counts } = auditDist();
+  console.log(`${counts.articles} articles, ${counts.pages} pages, ${counts.links} local links checked.`);
+  for (const error of errors) console.error(`✗ ${error}`);
+  console.log(errors.length ? `${errors.length} problems.` : 'No problems.');
+  process.exitCode = errors.length ? 1 : 0;
 }

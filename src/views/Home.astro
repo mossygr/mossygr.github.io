@@ -1,0 +1,57 @@
+---
+import Icon from '../components/Icon.astro';
+import Labs from '../components/Labs.astro';
+import Pinout from '../components/Pinout.astro';
+import Rows from '../components/Rows.astro';
+import { prefix, sections, text } from '../config/site';
+import wiring from '../data/robot/pict.svg?raw';
+import Board from '../layouts/Board.astro';
+import { allDocs, inLanguage, inSection } from '../lib/content';
+import { translateRobot } from '../lib/robot';
+import type { Route } from '../lib/routes';
+import '../styles/robot.css';
+
+interface Props { route: Extract<Route, { view: 'home' }> }
+const { path, alternate, lang, title, description } = Astro.props.route;
+const t = text[lang];
+const base = prefix(lang);
+const docs = inLanguage(await allDocs(), lang);
+const robot = docs.find((doc) => doc.key === 'robot-4wd')!;
+const labs = inSection(docs, 'lab');
+const guides = docs.filter((doc) => doc.data.section !== 'lab' && doc !== robot);
+const href = (section: keyof typeof sections) => base + sections[section].path;
+---
+<Board title={title} description={description} lang={lang} path={path} alternate={alternate} home>
+  <section class="hero wrap">
+    <h1>
+      {lang === 'el'
+        ? <><a data-section="build" href={href('build')}>Φτιάχνω</a>, <a data-section="lab" href={href('lab')}>σπάω</a> και <a data-section="guide" href={href('guide')}>γράφω πώς</a>.</>
+        : <>I <a data-section="build" href={href('build')}>build it</a>, <a data-section="lab" href={href('lab')}>break it</a> and <a data-section="guide" href={href('guide')}>write it down</a>.</>}
+    </h1>
+    <p class="hero-lead">{t.heroLead}</p>
+    <Pinout docs={docs} lang={lang}/>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="feature-text">
+        <h2>{robot.name}</h2>
+        <p>{t.robotLead}</p>
+        <ul>{t.robotFacts.map((fact) => <li>{fact}</li>)}</ul>
+        <a class="button" href={robot.href}>{t.open}<Icon name="arrow"/></a>
+      </div>
+      <a class="feature-wiring robot-guide" href={robot.href} tabindex="-1" aria-hidden="true"><Fragment set:html={translateRobot(wiring, lang)}/></a>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <header class="block-head"><h2>{t.featuredTitle}</h2><a href={`${base}archives/`}>{t.allTitle}</a></header>
+    <Rows docs={guides} lang={lang} heading="h3"/>
+  </section>
+
+  <section class="wrap block">
+    <header class="block-head"><h2>{sections.lab[lang].name}</h2><a href={href('lab')}>{t.articles(labs.length)}</a></header>
+    <p class="block-lead">{sections.lab[lang].lead}</p>
+    <Labs docs={labs} lang={lang}/>
+  </section>
+</Board>

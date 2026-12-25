@@ -1,0 +1,134 @@
+---
+import commissionerGreek from '@fontsource-variable/commissioner/files/commissioner-greek-wght-normal.woff2?url';
+import commissionerLatin from '@fontsource-variable/commissioner/files/commissioner-latin-wght-normal.woff2?url';
+import tekturGreek from '@fontsource-variable/tektur/files/tektur-greek-wght-normal.woff2?url';
+import tekturLatin from '@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2?url';
+import '@fontsource-variable/commissioner/wght.css';
+import '@fontsource-variable/tektur/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/main.css';
+import Console from '../components/Console.astro';
+import Icon from '../components/Icon.astro';
+import Mark from '../components/Mark.astro';
+import { prefix, sectionKeys, sections, site, text, type Language, type Section } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Language;
+  path: string;
+  /** The same page in the other language, when it exists. */
+  alternate?: string;
+  current?: Section | 'all';
+  image?: string;
+  published?: Date;
+  home?: boolean;
+  unlisted?: boolean;
+}
+const { title, description, lang, path, alternate, current, image = '/og.png', published, home = false, unlisted = false } = Astro.props;
+const t = text[lang];
+const base = prefix(lang);
+const other: Language = lang === 'el' ? 'en' : 'el';
+const otherLabel = alternate ? t.switchLanguage : t.otherHome;
+const url = (address: string) => new URL(address, site.url).href;
+const canonical = url(path);
+const greek = lang === 'el' ? canonical : alternate && url(alternate);
+const english = lang === 'en' ? canonical : alternate && url(alternate);
+const documentTitle = home ? `${site.name} · ${title}` : `${title} · ${site.name}`;
+const links = [
+  ...sectionKeys.map((key) => ({ key, href: base + sections[key].path, name: sections[key][lang].name })),
+  { key: 'all', href: `${base}archives/`, name: t.all },
+];
+const fonts = [tekturLatin, commissionerLatin, ...(lang === 'el' ? [tekturGreek, commissionerGreek] : [])];
+const article = published && {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: lang,
+  url: canonical,
+  image: url(image),
+  datePublished: published.toISOString(),
+  author: { '@type': 'Person', name: site.name },
+};
+const built = new Date();
+---
+<!doctype html>
+<html lang={lang} data-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{documentTitle}</title>
+  <meta name="description" content={description}/>
+  <meta name="color-scheme" content="dark light"/>
+  <meta name="theme-color" content="#082219"/>
+  <script is:inline>
+    // Before the first paint, so that the saved view never flashes.
+    try { if (localStorage.getItem('m0ss1-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
+  </script>
+  {fonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin/>)}
+  <link rel="canonical" href={canonical}/>
+  {!unlisted && greek && english && <>
+    <link rel="alternate" hreflang="el" href={greek}/>
+    <link rel="alternate" hreflang="en" href={english}/>
+    <link rel="alternate" hreflang="x-default" href={greek}/>
+  </>}
+  {unlisted && <meta name="robots" content="noindex"/>}
+  <meta property="og:site_name" content={site.name}/>
+  <meta property="og:type" content={published ? 'article' : 'website'}/>
+  <meta property="og:title" content={title}/>
+  <meta property="og:description" content={description}/>
+  <meta property="og:url" content={canonical}/>
+  <meta property="og:image" content={url(image)}/>
+  <meta property="og:locale" content={lang === 'el' ? 'el_GR' : 'en_GB'}/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="/favicon.ico" sizes="32x32"/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="alternate" type="application/rss+xml" title={site.name} href={`${base}feed.xml`}/>
+  {article && <script is:inline type="application/ld+json" set:html={JSON.stringify(article).replace(/</g, '\\u003c')}/>}
+</head>
+<body data-search-index={`/search-index.${lang}.json`}>
+  <a class="skip" href="#main">{t.skip}</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href={base} aria-label={`${site.name}, ${t.home}`}><Mark/><span>{site.name}</span></a>
+      <nav class="topbar-nav" aria-label={t.menu}>
+        {links.map((link) => <a href={link.href} aria-current={current === link.key ? 'page' : undefined}>{link.name}</a>)}
+      </nav>
+      <button class="search-open" type="button" data-console-open aria-keyshortcuts="/"><Icon name="search"/><span>{t.search}</span><kbd aria-hidden="true">/</kbd></button>
+      <a class="language" href={alternate ?? prefix(other)} hreflang={other} lang={other} title={otherLabel}>{other.toUpperCase()}<span class="sr-only">: {otherLabel}</span></a>
+      <button class="theme" type="button" data-theme-toggle data-to-light={t.toLight} data-to-dark={t.toDark} aria-label={t.toLight} title={t.toLight}><Icon name="sun"/><Icon name="moon"/></button>
+      <details class="menu">
+        <summary aria-label={t.menu}><Icon name="menu"/><Icon name="close"/></summary>
+        <nav aria-label={t.menu}>
+          {links.map((link) => <a href={link.href} aria-current={current === link.key ? 'page' : undefined}>{link.name}</a>)}
+          <a href={`${base}tags/`}>{t.topics}</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"><slot/></main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p class="footer-mark"><Mark size={22}/><strong>{site.name}</strong><span>rev {built.getUTCFullYear()}.{String(built.getUTCMonth() + 1).padStart(2, '0')}</span></p>
+      <nav aria-label={site.name}>
+        <a href={`${base}tags/`}>{t.topics}</a>
+        <a href={`${base}feed.xml`}>RSS</a>
+        <a href={site.repository}>{t.source}</a>
+      </nav>
+      <p>{t.noCookies}</p>
+    </div>
+    <div class="fingers" aria-hidden="true"></div>
+  </footer>
+
+  <dialog class="console-dialog" id="console" aria-label={t.search}>
+    <Console lang={lang} id="console-input"/>
+    <p class="console-keys"><span>{t.searchKeys}</span><button type="button" data-console-close>{t.close}</button></p>
+  </dialog>
+  <script>import '../scripts/site';</script>
+</body>
+</html>

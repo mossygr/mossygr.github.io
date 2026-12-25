@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import { prefix, sections, text } from '../config/site';
+import Board from '../layouts/Board.astro';
+import { allDocs, formatDate, inLanguage, inSection, topicHref } from '../lib/content';
+import type { Route } from '../lib/routes';
+
+interface Props { route: Extract<Route, { view: 'article' }> }
+const { path, alternate, lang, title, description, doc } = Astro.props.route;
+const { data } = doc;
+const t = text[lang];
+const section = sections[data.section];
+const { Content, headings } = await render(doc.entry);
+const contents = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+
+// Neighbours in the same section, in the order they were written.
+const siblings = inSection(inLanguage(await allDocs(), lang), data.section).reverse();
+const at = siblings.indexOf(doc);
+const neighbours = [
+  { label: t.previous, doc: siblings[at - 1] },
+  { label: t.next, doc: siblings[at + 1] },
+].filter((neighbour) => neighbour.doc);
+
+const year = data.date.getUTCFullYear();
+const notes = [
+  data.lab?.partial && t.partialNote,
+  new Date().getUTCFullYear() - year >= 3 && t.oldNote(year),
+  data.lab && t.labNote(data.lab.platform),
+].filter(Boolean);
+const cover = data.image && !doc.entry.body?.includes(data.image.path) ? data.image : undefined;
+---
+<Board title={title} description={description} lang={lang} path={path} alternate={alternate} current={data.section} image={data.image?.path} published={data.date}>
+  <div class:list={['wrap', 'article', { 'has-contents': contents.length > 1 }]}>
+    <article>
+      <header class="article-head" data-section={data.section}>
+        <a class="article-section" href={prefix(lang) + section.path}>{section[lang].name}</a>
+        <h1>{title}</h1>
+        <p class="article-lead">{description}</p>
+        <dl class="title-block">
+          {data.lab && <div><dt>{t.platform}</dt><dd>{data.lab.platform}</dd></div>}
+          {data.lab && data.lab.tools.length > 0 && <div><dt>{t.tools}</dt><dd>{data.lab.tools.join(', ')}</dd></div>}
+          <div><dt>{t.date}</dt><dd><time datetime={data.date.toISOString()}>{formatDate(data.date, lang)}</time></dd></div>
+          <div><dt>{t.reading}</dt><dd>{t.minutes(doc.minutes)}</dd></div>
+        </dl>
+        {notes.length > 0 && <p class="note">{notes.join(' ')}</p>}
+      </header>
+      {cover && <figure class="cover"><img src={cover.path} alt={cover.alt} fetchpriority="high"/></figure>}
+      <div class="prose" data-copy={t.copy} data-copied={t.copied} data-copy-manual={t.copyManual} data-zoom={t.zoom} data-close={t.close}>
+        <Content/>
+      </div>
+      <footer class="article-foot">
+        <ul class="topic-links" aria-label={t.topics}>{doc.topics.map((topic) => <li><a href={topicHref(topic, lang)}>{topic}</a></li>)}</ul>
+        {neighbours.length > 0 && (
+          <nav class="neighbours" aria-label={section[lang].name}>
+            {neighbours.map((neighbour) => <a href={neighbour.doc.href}><span>{neighbour.label}</span><strong>{neighbour.doc.name}</strong></a>)}
+          </nav>
+        )}
+      </footer>
+    </article>
+    {contents.length > 1 && <>
+      <details class="contents">
+        <summary><Icon name="list"/><span class="contents-title">{t.contents}</span><span class="contents-now" aria-hidden="true"></span></summary>
+        <nav aria-label={t.contents}>
+          <ol>{contents.map((heading) => <li data-depth={heading.depth}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+        </nav>
+      </details>
+      <script is:inline>document.currentScript.previousElementSibling.open = matchMedia('(min-width: 1120px)').matches;</script>
+    </>}
+  </div>
+  <script>import '../scripts/article';</script>
+  {doc.key === 'robot-4wd' && <script>import '../scripts/robot';</script>}
+</Board>

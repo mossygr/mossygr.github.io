@@ -1,32 +1,83 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readdirSync,readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
-const read=p=>readFileSync(p,'utf8');
-const docs=['el','en'].flatMap(lang=>readdirSync(`src/content/docs/${lang}`).map(name=>({path:`src/content/docs/${lang}/${name}`,lang,source:read(`src/content/docs/${lang}/${name}`)})));
-const meta=(source,name)=>source.match(new RegExp(`^${name}: (.+)$`,'m'))?.[1].replace(/^['"]|['"]$/g,'');
-const fences=source=>[...source.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map(m=>m[1]);
-test('all 34 documents (32 migrated, 2 newer) have reciprocal language keys and unique stable URLs',()=>{
- assert.equal(docs.length,34);const paths=new Set();
- for(const doc of docs){const key=meta(doc.source,'key'),path=meta(doc.source,'permalink');assert.ok(key);assert.ok(path.startsWith('/'));assert.ok(!paths.has(path),'duplicate '+path);paths.add(path);assert.equal(docs.filter(d=>meta(d.source,'key')===key).length,2);assert.equal(path.startsWith('/en/'),doc.lang==='en');assert.ok(!/\{%|\{\{[^}]/.test(doc.source),'Liquid leaked: '+doc.path);}
- assert.ok(paths.has('/robot/'));assert.ok(paths.has('/en/robot/'));assert.ok(paths.has('/posts/Lame/'));
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import test from 'node:test';
+
+const read = (path) => readFileSync(path, 'utf8');
+const docs = new Map(['el', 'en'].flatMap((lang) => readdirSync(`src/content/docs/${lang}`)
+  .map((file) => [`${lang}/${file.replace(/\.mdx?$/, '')}`, read(`src/content/docs/${lang}/${file}`)])));
+
+/** People and search engines hold these addresses. New articles are added here once published. */
+const published = {
+  'el/burp-suite-firefox': '/posts/Burpsuite-on-firefox/',
+  'el/emdee-five-for-life': '/posts/Emdee-five-for-life/',
+  'el/find-the-easy-pass': '/posts/Find-The-Easy-Pass/',
+  'el/freelancer': '/posts/FreeLancer/',
+  'el/gpi-case-2w': '/posts/gpi-case-2w-pi-zero-w-recalbox/',
+  'el/jack': '/posts/Jack/',
+  'el/jerry': '/posts/Jerry/',
+  'el/lame': '/posts/Lame/',
+  'el/magentatv-kodi': '/posts/magentatv-kodi/',
+  'el/reverse-engineering': '/posts/TryHackMe-Reverse-Engineering/',
+  'el/robot-4wd': '/robot/',
+  'el/templed': '/posts/Templed/',
+  'el/weak-rsa': '/posts/Weak-RSA/',
+  'en/burp-suite-firefox': '/en/posts/burpsuite-on-firefox/',
+  'en/emdee-five-for-life': '/en/posts/emdee-five-for-life/',
+  'en/find-the-easy-pass': '/en/posts/find-the-easy-pass/',
+  'en/freelancer': '/en/posts/freelancer/',
+  'en/gpi-case-2w': '/en/posts/gpi-case-2w-pi-zero-w-recalbox/',
+  'en/jack': '/en/posts/jack/',
+  'en/jerry': '/en/posts/jerry/',
+  'en/lame': '/en/posts/lame/',
+  'en/magentatv-kodi': '/en/posts/magentatv-kodi/',
+  'en/reverse-engineering': '/en/posts/tryhackme-reverse-engineering/',
+  'en/robot-4wd': '/en/robot/',
+  'en/templed': '/en/posts/templed/',
+  'en/weak-rsa': '/en/posts/weak-rsa/',
+};
+
+test('published addresses have not changed', () => {
+  for (const [id, address] of Object.entries(published)) {
+    const source = docs.get(id);
+    assert.ok(source, `${id} is gone`);
+    const [lang, key] = id.split('/');
+    const permalink = source.match(/^permalink: "?(.*?)"?$/m)?.[1] ?? `${lang === 'en' ? '/en' : ''}/posts/${key}/`;
+    assert.equal(permalink, address, id);
+  }
 });
-test('all migrated code blocks match their archived language sources',()=>{
- const report=JSON.parse(read('work-notes/CONTENT_MIGRATION.json'));
- for(const entry of report.documents){const migrated=read(entry.destination);if(entry.key.includes('robot-4wd')){assert.equal(fences(migrated).length,8);continue;}assert.deepEqual(fences(migrated),fences(read(entry.source)),entry.destination);}
+
+test('a translation has the same section, date and number of topics as the original', () => {
+  const facts = (source) => ({
+    section: source.match(/^section: (.*)$/m)[1],
+    date: source.match(/^date: (.*)$/m)[1],
+    topics: source.match(/^tags: \[(.*)\]$/m)?.[1].split(',').length ?? 0,
+  });
+  for (const [id, source] of docs) {
+    if (!id.startsWith('en/')) continue;
+    const original = docs.get(id.replace('en/', 'el/'));
+    assert.ok(original, `${id} has no Greek original`);
+    assert.deepEqual(facts(source), facts(original), id);
+  }
 });
-test('robot SVG geometry remains byte identical and wiring table retains 216 cells',()=>{
- for(const name of ['pict.svg','harness.svg'])assert.equal(read(`src/data/robot/${name}`),read(`_includes/robot/${name}`));
- const table=read('src/data/robot/connections.html');assert.equal([...table.matchAll(/<td\b/g)].length,216);assert.equal([...table.matchAll(/<tr[^>]+data-w=/g)].length,36);
- const wires=JSON.parse(read('src/data/robot/wires.json'));assert.equal(Object.keys(wires).length,36);
- for(const lang of ['el','en']){const guide=docs.find(d=>d.lang===lang&&meta(d.source,'key').includes('robot-4wd')).source.replace(/\\([{}])/g,'$1');assert.equal([...guide.matchAll(/\{#[^}]+\}/g)].length,32);for(const id of ['t-diag','t-harness','t-table','downloads','guide-code','guide-troubleshooting'])assert.ok(guide.includes(`id="${id}"`)||guide.includes(`{#${id}}`),id);}
+
+test('every file an article mentions exists', () => {
+  for (const [id, source] of docs) {
+    for (const [path] of source.matchAll(/\/assets\/[^\s"'),]+\.\w+/g)) assert.ok(existsSync(`public${decodeURI(path)}`), `${id}: ${path}`);
+  }
 });
-test('optimized GPi assets have no source photographs changed',()=>{
- const inventory=JSON.parse(read('work-notes/GPI_IMAGE_INVENTORY.json'));assert.ok(inventory);
- const assets=readdirSync('assets/gpicase2w').filter(f=>f.endsWith('.webp'));assert.equal(assets.length,15);
- const greek=docs.find(d=>d.lang==='el'&&meta(d.source,'key').includes('gpi-case')).source;assert.equal(fences(greek).length,4);assert.ok(greek.includes('srcset='));
+
+test('every published file is used somewhere', () => {
+  const everything = [...docs.values()].join('\n');
+  const files = readdirSync('public/assets', { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !entry.parentPath.endsWith('licenses'));
+  for (const entry of files) {
+    const path = `${entry.parentPath}/${entry.name}`.replace(/^public/, '');
+    assert.ok(everything.includes(path), `${path} is not used by any article`);
+  }
 });
-test('search and sitemap consume documentation allowlists',()=>{
- const search=read('tools/build-search.mjs'),sitemap=read('src/pages/sitemap.xml.ts');assert.ok(search.includes('content-index.json'));assert.ok(!search.includes('addDirectory'));assert.ok(sitemap.includes('allDocs'));
- for(const file of ['src/components/Navigation.astro','src/pages/[...path].astro','src/config/site.ts','src/lib/routes.ts'])assert.ok(!/gym-app|position_size|\/trades\/|supabase/i.test(read(file)),file);
+
+test('the robot table still describes all 36 wires', () => {
+  const table = read('src/data/robot/connections.html');
+  assert.equal([...table.matchAll(/<tr[^>]+data-w=/g)].length, 36);
+  assert.equal([...table.matchAll(/<td\b/g)].length, 216);
+  assert.equal(Object.keys(JSON.parse(read('src/data/robot/wires.json'))).length, 36);
 });

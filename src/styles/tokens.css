@@ -1,0 +1,79 @@
+/* One board, two views. Dark: the manufactured PCB. */
+:root {
+  color-scheme: dark;
+
+  --bg: #082219; /* solder mask */
+  --raise: #0c2c21; /* copper under the mask */
+  --sink: #051811; /* milled out: code, inputs */
+  --line: #20493a; /* traces */
+  --line-2: #4f8f77;
+  --ink: #ecf4ee; /* silkscreen */
+  --ink-2: #a9c6b8;
+  --accent: #e8b84a; /* gold pads */
+  --on-accent: #191302;
+
+  --build: #e8b84a;
+  --guide: #86cbf5;
+  --lab: #ff977a;
+  --on-section: #0a1410;
+
+  --chip: #0d1110;
+  --chip-edge: #35403b;
+  --chip-ink: #dbe4df;
+  --chip-ink-2: #93a49c;
+  --leg: #c9d2cd;
+
+  --code-comment: #86a798;
+  --code-keyword: #f2c96b;
+  --code-string: #a5dca0;
+  --code-constant: #86cbf5;
+  --code-function: #9fd6ff;
+  --code-parameter: #ffb39d;
+  --code-punctuation: #b4cbc0;
+
+  --display: 'Tektur Variable', 'Commissioner Variable', system-ui, sans-serif;
+  --body: 'Commissioner Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --wrap: 1180px;
+  --gutter: clamp(18px, 4vw, 40px);
+  --topbar: 64px;
+}
+
+/* Light: the schematic of the same board, in the colours of an electronics editor. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f4f5ef;
+  --raise: #fbfcf8;
+  --sink: #e9ece3;
+  --line: #cbd3c8;
+  --line-2: #83948a;
+  --ink: #17211c;
+  --ink-2: #49584f;
+  --accent: #0a6b3d; /* wires */
+  --on-accent: #ffffff;
+
+  --build: #7a5500;
+  --guide: #0b5c8a;
+  --lab: #a5261b;
+  --on-section: #ffffff;
+
+  --chip: #ffffcc; /* component fill */
+  --chip-edge: #8c1d18; /* component outline */
+  --chip-ink: #00565e;
+  --chip-ink-2: #44604f;
+  --leg: #8c1d18;
+
+  --code-comment: #586a60;
+  --code-keyword: #8c1d18;
+  --code-string: #14602b;
+  --code-constant: #0b5c8a;
+  --code-function: #5a3a96;
+  --code-parameter: #7a5500;
+  --code-punctuation: #49584f;
+}
+
+[data-section='build'] { --section: var(--build); }
+[data-section='guide'] { --section: var(--guide); }
+[data-section='lab'] { --section: var(--lab); }

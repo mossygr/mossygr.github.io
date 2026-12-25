@@ -1,18 +1,24 @@
-# m0ss1 — technical documentation
+# m0ss1
 
-Custom static Astro portal with Greek/English Markdown and MDX articles. The active build uses Node 24, TypeScript, Astro, and Pagefind.
+The source of [mossygr.github.io](https://mossygr.github.io): builds with ESP32 and Raspberry Pi, step-by-step guides and first security labs, in Greek and English.
+
+The home page is the pinout of a chip and every pin is an article. The dark view is a printed circuit board, the light view is its schematic. The theme was made for this site and no other theme is used.
+
+Built with [Astro](https://astro.build) as plain files. The site needs no server, sets no cookies and loads nothing from other sites.
 
 ```sh
 npm ci
-npm test
-ASTRO_TELEMETRY_DISABLED=1 npm run build
-ASTRO_TELEMETRY_DISABLED=1 npm run preview -- --port 4322 --ignore-lock
+npm run dev            # write, with drafts visible
+npm test               # articles, search, Markdown and the build audit
+npm run build          # type check, build, then audit every page and link
+npm run preview        # look at the built site
+npm run test:browser   # real browser: layout, keyboard, contrast, search
 ```
 
-The `feat/retro-amber-a` branch implements the selected **Minimal Amber Terminal (A)** as one theme across every documentation route. The comparison toolbar and B/C compositions have been removed. Dark is the default, with an explicit saved light-mode choice. Navigation uses the same accessible off-canvas menu at every screen width; article TOCs remain available on desktop and mobile. Source content and URLs remain unchanged. The owner explicitly approved production publication of this selected theme on 2026-10-25.
+Node 22.23.4 or newer is required. The browser tests use `/usr/bin/chromium` when it exists.
 
-See [SITE_EDITING_GUIDE.md](SITE_EDITING_GUIDE.md) for content and [THEME_ARCHITECTURE.md](THEME_ARCHITECTURE.md) for the new design system.
+How to write an article, and how the look works: [SITE_EDITING_GUIDE.md](SITE_EDITING_GUIDE.md) (Greek).
 
-Historical article sources and immutable compatibility snapshots are retained for provenance and existing public URLs. They are not imported as an active theme. Relevant third-party licenses remain in the repository.
+## Licences
 
-Production publication requires explicit owner approval and must preserve the existing deployed history and unrelated routes.
+The code is under the [MIT licence](LICENSE). Texts, photographs and drawings are © mossygr. The fonts Tektur, Commissioner and JetBrains Mono are under the SIL Open Font License; their licences are published with the site in [`/assets/licenses/`](public/assets/licenses/).
