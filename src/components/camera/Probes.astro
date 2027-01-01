@@ -1,0 +1,24 @@
+---
+import Arrow from './Arrow.astro';
+import Drawing from './Drawing.astro';
+interface Props { lang: 'el' | 'en' }
+const t = {
+  el: { label: 'Τέσσερις περιπτώσεις. TCP 554: στέλνουμε SYN, έρχεται RST, η θύρα είναι closed. UDP 32760: στέλνουμε datagram, έρχεται ICMP Type 3 Code 3, η θύρα είναι closed. UDP 32761: στέλνουμε datagram, δεν έρχεται τίποτα, το nmap γράφει open ή filtered. UDP 54321: στέλνουμε payload που αναγνωρίζει η εφαρμογή, έρχεται UDP απάντηση, η θύρα είναι open.',
+    caption: 'Αριστερά το Pi, δεξιά η κάμερα. Η κατάσταση της θύρας βγαίνει από αυτό που επιστρέφει.', camera: 'κάμερα', state: 'κατάσταση', none: 'καμία απάντηση', valid: 'έγκυρο payload', reply: 'UDP απάντηση' },
+  en: { label: 'Four cases. TCP 554: we send a SYN, an RST comes back, the port is closed. UDP 32760: we send a datagram, ICMP Type 3 Code 3 comes back, the port is closed. UDP 32761: we send a datagram, nothing comes back, nmap prints open or filtered. UDP 54321: we send a payload that the application knows, a UDP reply comes back, the port is open.',
+    caption: 'The Pi on the left, the camera on the right. The state of the port follows from what comes back.', camera: 'camera', state: 'state', none: 'no reply', valid: 'valid payload', reply: 'UDP reply' },
+}[Astro.props.lang];
+const lanes = [['TCP 554', 'SYN', 'RST', ['closed']], ['UDP 32760', 'UDP datagram', 'ICMP Type 3 Code 3', ['closed']], ['UDP 32761', 'UDP datagram', '', ['open|', 'filtered']], ['UDP 54321', t.valid, t.reply, ['open']]] as const;
+---
+<Drawing name="probes" label={t.label} caption={t.caption} height={560}>
+  <text class="small" x="206" y="36" text-anchor="middle">Pi</text><text class="small" x="508" y="36" text-anchor="middle">{t.camera}</text><text class="small" x="548" y="36" dx="24">{t.state}</text>
+  {lanes.map(([port, sent, back, state], lane) => (
+    <g transform={`translate(0 ${52 + lane * 126})`}>
+      <path class="rule" d="M0 2h720M206 12v104M508 12v104"/>
+      <text class="code small" x="18" y="74">{port}</text>
+      <Arrow from={210} to={504} y={50} who="pi"/><text class="small" x="357" y="40" text-anchor="middle">{sent}</text>
+      {back ? <><Arrow from={504} to={210} y={102} who="camera"/><text class="small" x="357" y="91" text-anchor="middle">{back}</text></> : <><path class="wire silent" d="M214 102h290"/><text class="small" x="357" y="91" text-anchor="middle">{t.none}</text></>}
+      {state.map((word, line) => <text class="code strong small" x="534" y={(state.length > 1 ? 60 : 74) + line * 30}>{word}</text>)}
+    </g>
+  ))}
+</Drawing>

@@ -1,0 +1,29 @@
+---
+import Arrow from './Arrow.astro';
+import Drawing from './Drawing.astro';
+import Thing from './Thing.astro';
+interface Props { lang: 'el' | 'en' }
+const t = {
+  el: { label: 'Η σειρά των μηνυμάτων. Μέρος 3, με HTTPS: 1, το Pi στέλνει στο cloud το public key του. 2, το cloud απαντά με UID, public key της κάμερας και sign. Μέρος 4, με UDP: 3, το Pi στέλνει στην κάμερα discovery request με το UID. 4, η κάμερα απαντά. 5, το Pi κάνει login με το public key του και το sign. 6, η κάμερα απαντά success. Κάθε πλευρά υπολογίζει μόνη της το ίδιο shared key. Μέρος 5: 7, η κάμερα στέλνει το video κρυπτογραφημένο.',
+    caption: 'Όλα τα μηνύματα του lab με τη σειρά. Το shared key δεν είναι σε κανένα από αυτά.', camera: 'κάμερα', part: 'Μέρος',
+    steps: [['public key του Pi'], ['UID, sign,', 'public key κάμερας'], ['discovery request: UID'], ['discovery response'], ['login: public key του Pi + sign'], ['success'], ['video, κρυπτογραφημένο']] },
+  en: { label: 'The order of the messages. Part 3, over HTTPS: 1, the Pi sends its public key to the cloud. 2, the cloud answers with the UID, the public key of the camera and a sign. Part 4, over UDP: 3, the Pi sends the camera a discovery request with the UID. 4, the camera replies. 5, the Pi logs in with its public key and the sign. 6, the camera answers success. Each side computes the same shared key by itself. Part 5: 7, the camera sends the encrypted video.',
+    caption: 'All the messages of this lab in order. The shared key is in none of them.', camera: 'camera', part: 'Part',
+    steps: [['public key of the Pi'], ['UID, sign,', 'public key of camera'], ['discovery request: UID'], ['discovery response'], ['login: public key of the Pi + sign'], ['success'], ['video, encrypted']] },
+}[Astro.props.lang];
+const pi = 84, cloud = 372, camera = 636;
+const arrows = [[pi, cloud, 248, 'pi'], [cloud, pi, 340, 'cloud'], [pi, camera, 466, 'pi'], [camera, pi, 526, 'camera'], [pi, camera, 586, 'pi'], [camera, pi, 646, 'camera'], [camera, pi, 860, 'camera']] as const;
+---
+<Drawing name="messages" label={t.label} caption={t.caption} height={892}>
+  {[[3, 'HTTPS', 156, 208], [4, 'UDP', 374, 296], [5, 'UDP', 768, 116]].map(([part, over, y, height]) => <><rect class="band" x="8" y={y} width="704" height={height} rx="8"/><text class="small strong" x={pi + 20} y={Number(y) + 32}>{`${t.part} ${part} · ${over}`}</text></>)}
+  <path class="rule" d={`M${pi} 142V884M${cloud} 142V364M${camera} 142V884`}/>
+  <Thing is="pi" x={pi} y={54} size={92}/><Thing is="cloud" x={cloud} y={54} size={104}/><Thing is="camera" x={camera} y={54} size={92}/>
+  <text x={pi} y="134" text-anchor="middle">Pi</text><text x={cloud} y="134" text-anchor="middle">Xiaomi cloud</text><text x={camera} y="134" text-anchor="middle">{t.camera}</text>
+  {arrows.map(([from, to, y, who], n) => <>
+    <Arrow from={from + (to > from ? 20 : -20)} to={to + (to > from ? -5 : 5)} y={y} who={who}/>
+    {t.steps[n].map((words, line, all) => <text class="small" x={(from + to) / 2 + (n < 2 ? 6 : 0)} y={y - 13 - (all.length - 1 - line) * 27} text-anchor="middle">{words}</text>)}
+    <circle class="badge" cx={from} cy={y} r="18"/><text class="badge-number" x={from} y={y + 8} text-anchor="middle">{n + 1}</text>
+  </>)}
+  {[pi, camera].map((x) => <><rect class="number keys full-number" x={x - 68} y="690" width="136" height="56" rx="9"/><text class="small on-key" x={x} y="726" text-anchor="middle">shared key</text></>)}
+  <path class="wire keys" d={`M${pi + 82} 718H${camera - 82}`}/><text class="figure" x={cloud - 12} y="706" text-anchor="middle">=</text>
+</Drawing>

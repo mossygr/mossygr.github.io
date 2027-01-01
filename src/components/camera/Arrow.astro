@@ -1,0 +1,7 @@
+---
+/** A message on its way, from one x to another. */
+interface Props { from: number; to: number; y: number; who: 'camera' | 'pi' | 'cloud' }
+const { from, to, y, who } = Astro.props;
+const back = to > from ? -13 : 13;
+---
+<path class={`wire arrow who-${who}`} d={`M${from} ${y}H${to}M${to + back} ${y - 9}L${to} ${y}l${back} 9`}/>

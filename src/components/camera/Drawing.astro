@@ -1,0 +1,23 @@
+---
+/**
+ * A drawing of the camera guide. Everybody who takes part keeps one colour in all of them: the camera blue, the Pi green,
+ * the Xiaomi cloud coral, keys gold. The words are text, sized so that they can still be read on a phone.
+ */
+import TermBar from '../TermBar.astro';
+interface Props {
+  /** The name in the title bar. */
+  name: string;
+  /** What the drawing shows, for those who cannot see it. */
+  label: string;
+  caption: string;
+  height: number;
+}
+const { name, label, caption, height } = Astro.props;
+---
+<figure class="drawing" id={`drawing-${name}`}>
+  <div class="drawing-frame">
+    <TermBar path={`~/${name}.svg`}/>
+    <svg viewBox={`0 0 720 ${height}`} role="img" aria-label={label}><slot/></svg>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

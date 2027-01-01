@@ -1,0 +1,37 @@
+---
+import Drawing from './Drawing.astro';
+interface Props { lang: 'el' | 'en' }
+/** The datagram of the capture beside it, four bytes in every row. Each field: name, value, size in bits. */
+const rows = [
+  { title: 'IPv4 header, 20 bytes', fields: [] },
+  { who: 'plain', fields: [['Version, IHL', '45', 8], ['DSCP, ECN', '00', 8], ['Total Length', '0060 = 96', 16]] },
+  { who: 'plain', fields: [['Identification', '2dfc', 16], ['Flags, Fragment Offset', '4000', 16]] },
+  { who: 'plain', fields: [['TTL', '40 = 64', 8], ['Protocol', '11 = UDP', 8], ['Header Checksum', '8922', 16]] },
+  { who: 'plain', fields: [['Source Address', 'c0a8 010a = 192.168.1.10', 32]] },
+  { who: 'plain', fields: [['Destination Address', 'c0a8 0114 = 192.168.1.20', 32]] },
+  { title: 'UDP header, 8 bytes', fields: [] },
+  { who: 'pi', fields: [['Source Port', 'e4ed = 58605', 16], ['Destination Port', '7ff9 = 32761', 16]] },
+  { who: 'pi', fields: [['Length', '004c = 76', 16], ['Checksum', '83cc', 16]] },
+  { title: 'payload, 68 bytes', fields: [] },
+  { who: 'keys', fields: [['TUTK', '6e4c 9d8c 40d1 40ca …', 32]] },
+] as { title?: string; who?: string; fields: [string, string, number][] }[];
+const t = {
+  el: { label: 'Τα πεδία του πρώτου datagram. Στο IPv4: Total Length 96, TTL 64, Protocol 17 για UDP, Source 192.168.1.10, Destination 192.168.1.20. Στο UDP: Source Port 58605, Destination Port 32761, Length 76. Μετά αρχίζει το payload των 68 bytes.',
+    caption: 'Το request της Απόδειξης 9, ένα πεδίο σε κάθε κουτί. Τα μήκη συμφωνούν: 20 + 8 + 68 = 96.' },
+  en: { label: 'The fields of the first datagram. In IPv4: Total Length 96, TTL 64, Protocol 17 for UDP, Source 192.168.1.10, Destination 192.168.1.20. In UDP: Source Port 58605, Destination Port 32761, Length 76. Then the payload of 68 bytes begins.',
+    caption: 'The request of Evidence 9, one field in every box. The lengths agree: 20 + 8 + 68 = 96.' },
+}[Astro.props.lang];
+let y = 8;
+---
+<Drawing name="headers" label={t.label} caption={t.caption} height={634}>
+  {rows.map(({ title, who, fields }) => {
+    if (title) return <text class="small" x="16" y={(y += 36) - 8}>{title}</text>;
+    let x = 14;
+    y += 62;
+    return fields.map(([name, value, bits]) => {
+      const width = bits * 21.625, left = x;
+      x += width;
+      return <><rect class={`byte byte-${who}`} x={left + 2} y={y - 60} width={width - 4} height="58" rx="4"/><text class="field" x={left + 14} y={y - 36}>{name}</text><text class="byte-text" x={left + 14} y={y - 11}>{value}</text></>;
+    });
+  })}
+</Drawing>

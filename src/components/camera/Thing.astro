@@ -1,0 +1,11 @@
+---
+/** One of the things that take part, drawn in a box of 100 × 100 around the point x, y. */
+interface Props { is: 'camera' | 'pi' | 'router' | 'cloud'; x: number; y: number; size?: number }
+const { is, x, y, size = 100 } = Astro.props;
+---
+<g class={`thing who-${is}`} transform={`translate(${x - size / 2} ${y - size / 2}) scale(${size / 100})`}>
+  {is === 'camera' && <><path d="M30 94h40l-5-18H35z"/><circle cx="50" cy="42" r="36"/><circle class="dark" cx="50" cy="42" r="19"/><circle class="full" cx="50" cy="42" r="8"/><path class="thin" d="M72 20l3 3"/></>}
+  {is === 'pi' && <><rect x="3" y="18" width="94" height="64" rx="8"/><path class="pins" d="M20 29h44M20 36h44"/><rect class="full" x="34" y="46" width="24" height="24" rx="3"/><rect class="dark" x="76" y="30" width="26" height="15" rx="2"/><rect class="dark" x="76" y="53" width="26" height="15" rx="2"/><circle class="dark" cx="14" cy="71" r="4"/></>}
+  {is === 'cloud' && <path d="M27 82h49a20 20 0 0 0 3-39.800A29 29 0 0 0 23.500 37.500 22.500 22.500 0 0 0 27 82z"/>}
+  {is === 'router' && <><circle cx="50" cy="50" r="40"/><path class="line" d="M44 44L25 25m0 13V25h13M56 56l19 19m0-13v13H62M75 25L56 44m0-13v13h13M25 75l19-19M31 56h13v13"/></>}
+</g>

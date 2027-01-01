@@ -3,39 +3,35 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const pages = {
-  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/brutus/', '/posts/Lame/', '/labs/', '/guides/', '/archives/', '/tags/', '/search/'],
-  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/juice-shop/', '/en/posts/juice-shop-report/', '/en/posts/juice-shop-logs/', '/en/posts/brutus/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/archives/', '/en/tags/', '/en/search/'],
+  el: ['/', '/robot/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/brutus/', '/posts/xiaomi-camera/', '/posts/Lame/', '/labs/', '/guides/', '/archives/', '/tags/', '/search/'],
+  en: ['/en/', '/en/robot/', '/en/posts/gpi-case-2w-pi-zero-w-recalbox/', '/en/posts/magentatv-kodi/', '/en/posts/juice-shop/', '/en/posts/juice-shop-report/', '/en/posts/juice-shop-logs/', '/en/posts/brutus/', '/en/posts/xiaomi-camera/', '/en/posts/lame/', '/en/labs/', '/en/guides/', '/en/archives/', '/en/tags/', '/en/search/'],
 };
 const phone = { width: 390, height: 844 };
 const desktop = { width: 1440, height: 900 };
 
-
-for (const [lang, paths] of Object.entries(pages)) {
-  test(`pages fit every screen and load without errors, ${lang}`, async ({ page, baseURL }) => {
-    test.setTimeout(90_000);
+for (const [lang, paths] of Object.entries(pages)) for (const path of paths) {
+  test(`${path} fits every screen and loads without errors`, async ({ page, baseURL }) => {
     const problems: string[] = [];
-    page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`));
-    page.on('console', (message) => { if (message.type() === 'error') problems.push(`${page.url()}: ${message.text()}`); });
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
     page.on('response', (response) => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`); });
     // The footer promises it: nothing is loaded from other sites.
     page.on('request', (request) => { if (!/^(data|blob):/.test(request.url()) && !request.url().startsWith(baseURL!)) problems.push(`outside: ${request.url()}`); });
-    for (const path of paths) {
-      await page.setViewportSize(phone);
-      await page.goto(path);
-      await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      await expect(page.locator('h1')).toBeVisible();
-      // Wide code and tables scroll inside their own box, never the whole page.
-      for (const width of [320, 390, 768, 1100, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} at ${width} px`).toBe(0);
-      }
+    await page.setViewportSize(phone);
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('h1')).toBeVisible();
+    // Wide code and tables scroll inside their own box, never the whole page.
+    for (const width of [320, 390, 768, 1100, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `at ${width} px`).toBe(0);
     }
     expect(problems).toEqual([]);
   });
 }
 
 // One page of every kind.
-for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/brutus/', '/posts/Lame/', '/archives/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
+for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/brutus/', '/posts/xiaomi-camera/', '/posts/Lame/', '/archives/', '/labs/', '/guides/', '/tags/', '/search/', '/en/', '/404.html']) {
   test(`${path} can be used by everyone, in both views`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -56,7 +52,7 @@ for (const path of ['/', '/robot/', '/posts/magentatv-kodi/', '/posts/juice-shop
 
 test('every picture of the guides loads', async ({ page }) => {
   await page.setViewportSize(desktop);
-  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/brutus/']) {
+  for (const path of ['/posts/magentatv-kodi/', '/posts/gpi-case-2w-pi-zero-w-recalbox/', '/posts/Jerry/', '/posts/juice-shop/', '/posts/juice-shop-report/', '/posts/juice-shop-logs/', '/posts/brutus/', '/posts/xiaomi-camera/']) {
     await page.goto(path);
     const broken = await page.evaluate(async () => {
       const images = [...document.querySelectorAll('main img')] as HTMLImageElement[];
@@ -184,14 +180,15 @@ test('the console understands its commands', async ({ page }) => {
   const rows = page.locator('#console .console-row');
   const folder = 'src/content/docs/el';
   const articles = readdirSync(folder).map((file) => readFileSync(`${folder}/${file}`, 'utf8')).filter((article) => !/^draft: true$/m.test(article));
+  const inSection = (name: string) => articles.filter((article) => article.match(/^section: (.+)$/m)![1] === name).length;
   await run('ls labs');
-  await expect(rows).toHaveCount(articles.filter((article) => /^section: lab$/m.test(article)).length);
+  await expect(rows).toHaveCount(inSection('lab'));
   await run('ls');
   await expect(rows).toHaveCount(articles.length);
   await run('help');
   await rows.filter({ hasText: 'ls guides' }).click();
   await expect(page.locator('#console input')).toHaveValue('ls guides');
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(inSection('guide'));
   await run('theme');
   await expect(rows).toHaveCount(1);
   await page.keyboard.press('Enter');

@@ -1,0 +1,27 @@
+---
+import Arrow from './Arrow.astro';
+import Drawing from './Drawing.astro';
+import Thing from './Thing.astro';
+interface Props { lang: 'el' | 'en' }
+const t = {
+  el: { label: 'Το Pi έχει private key 6 και υπολογίζει public key 5 στην 6 mod 23, ίσον 8. Η κάμερα έχει private key 15 και υπολογίζει public key 5 στην 15 mod 23, ίσον 19. Ανταλλάσσουν το 8 και το 19. Το Pi υπολογίζει 19 στην 6 mod 23, ίσον 2. Η κάμερα υπολογίζει 8 στην 15 mod 23, ίσον 2. Το 2 είναι το shared key.',
+    caption: 'Diffie–Hellman με μικρούς αριθμούς. Μεταδίδονται μόνο τα public keys, 8 και 19.', camera: 'κάμερα', stays: 'δεν μεταδίδεται', sent: 'μεταδίδονται' },
+  en: { label: 'The Pi has the private key 6 and computes its public key as 5 to the 6th mod 23, which is 8. The camera has the private key 15 and computes its public key as 5 to the 15th mod 23, which is 19. They exchange 8 and 19. The Pi computes 19 to the 6th mod 23, which is 2. The camera computes 8 to the 15th mod 23, which is 2. That 2 is the shared key.',
+    caption: 'Diffie–Hellman with small numbers. Only the public keys, 8 and 19, are transmitted.', camera: 'camera', stays: 'never transmitted', sent: 'transmitted' },
+}[Astro.props.lang];
+const sides = [{ x: 118, who: 'pi', own: 6, open: 8, other: 19 }, { x: 602, who: 'camera', own: 15, open: 19, other: 8 }] as const;
+---
+<Drawing name="key-exchange" label={t.label} caption={t.caption} height={566}>
+  <Thing is="pi" x={118} y={52} size={88}/><Thing is="camera" x={602} y={52} size={88}/>
+  <text x="118" y="128" text-anchor="middle">Pi</text><text x="602" y="128" text-anchor="middle">{t.camera}</text>
+  {[['private key', t.stays, 184], ['public key', t.sent, 318], ['shared key', t.stays, 512]].map(([name, note, y]) => <><text class="strong" x="360" y={y} text-anchor="middle">{name}</text><text class="small" x="360" y={Number(y) + 30} text-anchor="middle">{note}</text></>)}
+  {sides.map(({ x, who, own, open, other }) => <>
+    <rect class={`number hidden-number who-${who}`} x={x - 42} y="152" width="84" height="58" rx="9"/><text class="figure" x={x} y="191" text-anchor="middle">{own}</text>
+    <text class="small code" x={x} y="252" text-anchor="middle">5<tspan class="power" dy="-10">{own}</tspan><tspan dy="10"> mod 23 =</tspan></text>
+    <rect class={`number who-${who}`} x={x - 42} y="270" width="84" height="58" rx="9"/><text class="figure" x={x} y="309" text-anchor="middle">{open}</text>
+    <text class="small code" x={x} y="464" text-anchor="middle">{other}<tspan class="power" dy="-10">{own}</tspan><tspan dy="10"> mod 23 =</tspan></text>
+    <rect class="number keys full-number" x={x - 42} y="482" width="84" height="62" rx="9"/><text class="figure on-key" x={x} y="524" text-anchor="middle">2</text>
+  </>)}
+  <path class="wire who-pi" d="M118 330v56h46"/><Arrow from={164} to={580} y={386} who="pi"/><path class="wire who-camera" d="M602 330v94h-46"/><Arrow from={556} to={140} y={424} who="camera"/>
+  {[[262, 386, 8, 'pi'], [458, 424, 19, 'camera']].map(([x, y, n, who]) => <><rect class={`number who-${who}`} x={Number(x) - 27} y={Number(y) - 19} width="54" height="38" rx="8"/><text class="byte-text" x={x} y={Number(y) + 9} text-anchor="middle">{n}</text></>)}
+</Drawing>

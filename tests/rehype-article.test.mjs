@@ -45,6 +45,18 @@ test('a paragraph that opens with a sign becomes a step', async () => {
   assert.equal(plain.properties.className, undefined);
 });
 
+test('a command in the text breaks between its words only', async () => {
+  const [paragraph, table] = await run(
+    element('p', {}, element('code', {}, text('nmap -sn')), text(' '), element('code', {}, text('getkeys.py')), text(' '), element('code', {}, text('/usr/share/nmap/nmap-mac-prefixes'))),
+    element('table', {}, element('code', {}, text('-sT'))));
+  const [command, , file, , long] = paragraph.children;
+  assert.deepEqual(command.children.map((part) => part.properties?.className?.[0] ?? part.value), ['whole', ' ', 'whole']);
+  assert.equal(command.children.map((part) => part.value ?? part.children[0].value).join(''), 'nmap -sn');
+  assert.deepEqual(file.properties.className, ['whole']);
+  assert.equal(long.properties.className, undefined);
+  assert.deepEqual(table.children[0].children[0].properties.className, ['whole']);
+});
+
 test('a picture inside a sentence stays there', async () => {
   const [paragraph] = await run(element('p', {}, text('Πάτα '), element('img', { src: '/assets/a.png', alt: 'OK' })));
   assert.equal(paragraph.tagName, 'p');

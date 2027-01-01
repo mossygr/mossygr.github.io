@@ -1,0 +1,26 @@
+---
+import Drawing from './Drawing.astro';
+import Thing from './Thing.astro';
+interface Props { lang: 'el' | 'en' }
+const t = {
+  el: { label: 'Το Raspberry Pi, η κάμερα και ο router είναι στο LAN 192.168.1.0/24. Το Pi συνδέεται με Ethernet και η κάμερα με Wi-Fi. Το Pi ζητά τα κλειδιά από το Xiaomi cloud με HTTPS. Η session και το video πάνε απευθείας από την κάμερα στο Pi με UDP.',
+    caption: 'Το Pi και η κάμερα είναι στο ίδιο subnet. Το cloud δίνει μόνο τα κλειδιά.', camera: 'κάμερα', keys: 'HTTPS: κλειδιά', stream: 'UDP: session και video' },
+  en: { label: 'The Raspberry Pi, the camera and the router are on the LAN 192.168.1.0/24. The Pi is connected by Ethernet and the camera by Wi-Fi. The Pi asks the Xiaomi cloud for the keys over HTTPS. The session and the video go straight from the camera to the Pi over UDP.',
+    caption: 'The Pi and the camera share one subnet. The cloud only provides the keys.', camera: 'camera', keys: 'HTTPS: keys', stream: 'UDP: session and video' },
+}[Astro.props.lang];
+---
+<Drawing name="topology" label={t.label} caption={t.caption} height={500}>
+  <rect class="lan" x="16" y="136" width="688" height="348" rx="12"/>
+  <text class="small" x="34" y="170">LAN 192.168.1.0/24</text>
+  <path class="wire keys" d="M360 172V92"/>
+  <path class="link" d="M320 236L176 312"/><path class="link radio" d="M400 236l144 76"/>
+  <path class="wire who-camera moving" d="M522 350H206"/>
+  <Thing is="cloud" x={360} y={50} size={108}/><Thing is="router" x={360} y={214} size={92}/>
+  <Thing is="pi" x={132} y={350} size={112}/><Thing is="camera" x={588} y={350} size={112}/>
+  <text x="428" y="62">Xiaomi cloud</text><text class="small" x="378" y="130">{t.keys}</text>
+  <text class="small" x="420" y="206">router .1</text>
+  <text class="small" x="196" y="262" text-anchor="end">Ethernet</text><text class="small" x="520" y="262">Wi-Fi</text>
+  <text class="small" x="364" y="392" text-anchor="middle">{t.stream}</text>
+  <text x="132" y="440" text-anchor="middle">Raspberry Pi</text><text class="small code" x="132" y="470" text-anchor="middle">192.168.1.10</text>
+  <text x="588" y="440" text-anchor="middle">{t.camera}</text><text class="small code" x="588" y="470" text-anchor="middle">192.168.1.20</text>
+</Drawing>

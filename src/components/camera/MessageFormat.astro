@@ -1,0 +1,24 @@
+---
+import Drawing from './Drawing.astro';
+interface Props { lang: 'el' | 'en' }
+const t = {
+  el: { label: 'Τα 68 bytes του discovery request σε τέσσερις σειρές. Τα bytes 0 ως 5 είναι magic, έκδοση και payload length, τα 8 ως 11 το command 0x0601, τα 16 ως 35 το UID της κάμερας, τα 56 ως 63 το session ID. Τα υπόλοιπα είναι σχεδόν όλα μηδενικά.',
+    caption: 'Το discovery request πριν από το obfuscation, ένα τετράγωνο για κάθε byte. Το UID είναι κρυμμένο.',
+    words: ['magic 04 02, έκδοση, μήκος 0x34 = 52', 'command 0x0601: discovery request', 'UID της κάμερας, 20 bytes', 'session ID, 8 τυχαία bytes'] },
+  en: { label: 'The 68 bytes of the discovery request in four rows. Bytes 0 to 5 are magic, version and payload length, 8 to 11 the command 0x0601, 16 to 35 the UID of the camera, 56 to 63 the session ID. Almost all others are zeros.',
+    caption: 'The discovery request before the obfuscation, one square for every byte. The UID is hidden.',
+    words: ['magic 04 02, version, length 0x34 = 52', 'command 0x0601: discovery request', 'UID of the camera, 20 bytes', 'session ID, 8 random bytes'] },
+}[Astro.props.lang];
+const hidden = Array(20).fill('••'), session = ['12', '3c', '8e', '19', 'a7', '50', 'c4', '6b'];
+const bytes = ['04', '02', '19', '02', '34', '00', '00', '00', '01', '06', '21', '00', ...Array(4).fill('00'), ...hidden, ...Array(16).fill('00'), '06', '00', '03', '03', ...session, '01', '00', '00', '00'];
+const part = (n: number) => (n < 6 ? 'plain' : n >= 8 && n < 12 ? 'camera' : n >= 16 && n < 36 ? 'keys' : n >= 56 && n < 64 ? 'pi' : 'empty');
+---
+<Drawing name="discovery-request" label={t.label} caption={t.caption} height={376}>
+  {bytes.map((byte, n) => (
+    <g transform={`translate(${13 + (n % 17) * 41} ${16 + Math.floor(n / 17) * 41})`}>
+      <rect class={`byte byte-${part(n)}`} width="37" height="37" rx="4"/>
+      <text class="byte-text" x="18.5" y="26" text-anchor="middle">{byte}</text>
+    </g>
+  ))}
+  {t.words.map((words, n) => <><rect class={`byte byte-${['plain', 'camera', 'keys', 'pi'][n]}`} x="13" y={200 + n * 42} width="26" height="26" rx="4"/><text class="small" x="54" y={222 + n * 42}>{words}</text></>)}
+</Drawing>
