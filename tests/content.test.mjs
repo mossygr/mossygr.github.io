@@ -25,6 +25,7 @@ const published = {
   'el/robot-4wd': '/robot/',
   'el/templed': '/posts/Templed/',
   'el/weak-rsa': '/posts/Weak-RSA/',
+  'el/xiaomi-camera': '/posts/xiaomi-camera/',
   'en/burp-suite-firefox': '/en/posts/burpsuite-on-firefox/',
   'en/emdee-five-for-life': '/en/posts/emdee-five-for-life/',
   'en/find-the-easy-pass': '/en/posts/find-the-easy-pass/',
@@ -42,6 +43,7 @@ const published = {
   'en/robot-4wd': '/en/robot/',
   'en/templed': '/en/posts/templed/',
   'en/weak-rsa': '/en/posts/weak-rsa/',
+  'en/xiaomi-camera': '/en/posts/xiaomi-camera/',
 };
 
 test('published addresses have not changed', () => {

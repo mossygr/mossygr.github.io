@@ -3,6 +3,7 @@
  * code with a title and a copy button, pictures as figures, tables that scroll,
  * notes (quotes) whose opening bold words are their title, and the steps of a write-up:
  * a paragraph that opens with [?], [+] or [-], and a caption that opens with "Evidence 3.".
+ * A command inside the text may break between its words, but not inside an option or a file name.
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +21,8 @@ const element = (tagName, properties, children = []) => ({ type: 'element', tagN
 const textNode = (value) => ({ type: 'text', value });
 const isImage = (node) => node.type === 'element' && node.tagName === 'img';
 const isBlank = (node) => node.type === 'text' && !node.value.trim();
+/** Longer words, such as an address, may still break anywhere. */
+const LONGEST_WORD = 24;
 
 export default function rehypeArticle() {
   return async (tree, file) => {
@@ -68,11 +71,19 @@ export default function rehypeArticle() {
       paragraph.children.unshift(element('span', { className: ['step-sign'], role: 'img', ariaLabel: `${words.signs[sign]}:` }, [textNode(`[${sign}]`)]), textNode(' '));
     };
 
+    const inlineCode = (code) => {
+      const parts = code.children.length === 1 && code.children[0].type === 'text' ? code.children[0].value.split(/(\s+)/) : [];
+      const stays = (word) => word.trim() && word.length <= LONGEST_WORD;
+      if (parts.length === 1 && stays(parts[0])) code.properties = { ...code.properties, className: ['whole'] };
+      if (parts.length > 1) code.children = parts.map((word) => (stays(word) ? element('span', { className: ['whole'] }, [textNode(word)]) : textNode(word)));
+    };
+
     (function walk(parent) {
       parent.children = parent.children.flatMap((node) => {
         if (node.type !== 'element') { if (node.children) walk(node); return [node]; }
         if (node.tagName === 'pre') return [code(node)];
-        if (node.tagName === 'table') return [element('div', { className: ['table-scroll'], role: 'region', tabIndex: 0, ariaLabel: words.table }, [node])];
+        if (node.tagName === 'code') { inlineCode(node); return [node]; }
+        if (node.tagName === 'table') { walk(node); return [element('div', { className: ['table-scroll'], role: 'region', tabIndex: 0, ariaLabel: words.table }, [node])]; }
         if (node.tagName === 'p' && node.children.some(isImage) && node.children.every((child) => isImage(child) || isBlank(child))) {
           return node.children.filter(isImage).map(picture);
         }

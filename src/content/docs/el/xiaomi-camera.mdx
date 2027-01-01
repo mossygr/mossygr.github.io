@@ -1,0 +1,676 @@
+---
+title: "Κάμερα Xiaomi χωρίς το app: από το nmap ως το video"
+short: "Κάμερα Xiaomi"
+description: "Lab με βάσεις CCNA: host discovery, UDP scan, packet capture και key exchange σε μια κάμερα Xiaomi, ώσπου το video της να παίζει σε δικό μας πρόγραμμα."
+section: guide
+date: "2027-01-01T09:00:00+02:00"
+tags: [Raspberry Pi, Python, Δίκτυα]
+image:
+  path: /assets/img/xiaomi-camera/page-el.webp
+  alt: "Η σελίδα της κάμερας στον browser, με μια ζωγραφισμένη γάτα στο σαλόνι"
+---
+import Chunks from '../../../components/camera/Chunks.astro';
+import Encapsulation from '../../../components/camera/Encapsulation.astro';
+import Headers from '../../../components/camera/Headers.astro';
+import KeyExchange from '../../../components/camera/KeyExchange.astro';
+import KeyFlow from '../../../components/camera/KeyFlow.astro';
+import MessageFormat from '../../../components/camera/MessageFormat.astro';
+import Pictures from '../../../components/camera/Pictures.astro';
+import Probes from '../../../components/camera/Probes.astro';
+import Sizes from '../../../components/camera/Sizes.astro';
+import Topology from '../../../components/camera/Topology.astro';
+
+| | |
+|---|---|
+| **Στόχος** | Live video από την κάμερα σε δικό μας πρόγραμμα, χωρίς το app της Xiaomi |
+| **Επίπεδο** | Βάσεις CCNA: IPv4, ARP, TCP, UDP, ICMP. Η κρυπτογραφία εξηγείται εδώ |
+| **Συσκευή** | Xiaomi `chuangmi.camera.ipc019`, firmware 4.3.9_0445 |
+| **Αποτέλεσμα** | H.265, 1920×1080, ως 20 καρέ το δευτερόλεπτο, απευθείας μέσα από το LAN |
+
+Η κάμερα δεν έχει RTSP ούτε web interface. Το video βγαίνει κρυπτογραφημένο, με ένα πρωτόκολλο πάνω από UDP. Εδώ βρίσκουμε την κάμερα στο δίκτυο, παίρνουμε τα κλειδιά, ανοίγουμε session και παίζουμε το video με `ffplay`.
+
+| Μέρος | Τι χρησιμοποιεί από το CCNA |
+|---|---|
+| [1. Η κάμερα στο δίκτυο](#discovery) | ARP, OUI, DNS, DHCP |
+| [2. Η θύρα της](#ports) | Three-way handshake, UDP, ICMP |
+| [3. Τα κλειδιά και πώς ταιριάζουν](#keys) | AAA, Diffie–Hellman όπως στο IPsec |
+| [4. Session και login](#session) | IPv4 και UDP headers, source port |
+| [5. Λήψη και αποκρυπτογράφηση](#video) | Sequence numbers, ACK, MTU |
+| [6. Αναπαραγωγή](#play) | Pipes του Linux |
+
+> **Πώς διαβάζεται.** Πριν από κάθε αποτέλεσμα υπάρχει η εντολή που το έδωσε και ένας πίνακας που την εξηγεί κομμάτι κομμάτι. Το `[?]` είναι η ερώτηση, το `[+]` το συμπέρασμα, το `[-]` κάτι που δεν δούλεψε. Όλες οι εντολές εκτελέστηκαν στην πραγματική κάμερα. Στα screenshots άλλαξαν μόνο οι IP, ώστε να συμφωνούν με την τοπολογία, και ό,τι είναι μυστικό καλύφθηκε με `•`. Στο κινητό, πάτα ένα screenshot για να ανοίξει και ξανά για να μεγαλώσει.
+
+## Τοπολογία \{#topology\}
+
+<Topology lang="el"/>
+
+| Διεύθυνση | Συσκευή |
+|---|---|
+| 192.168.1.10/24 | **Raspberry Pi 4**, interface `eth0`. Ο client, εδώ τρέχουν όλες οι εντολές |
+| 192.168.1.20/24 | **Κάμερα**, με Wi-Fi. Στέλνει το video |
+| 192.168.1.1/24 | **Router**. Default gateway, DHCP και DNS |
+| `de.api.io.mi.com` | **Xiaomi cloud**. Δίνει τα κλειδιά με HTTPS |
+
+Το Pi και η κάμερα είναι στο ίδιο subnet, άρα επικοινωνούν απευθείας, χωρίς routing. Το cloud το χρειαζόμαστε μόνο στο Μέρος 3. Το video δεν περνά από εκεί.
+
+## Προετοιμασία \{#setup\}
+
+Οι εντολές τρέχουν σε Raspberry Pi OS, Debian ή Ubuntu, σε έναν υπολογιστή του ίδιου subnet. Εδώ είναι ένα Raspberry Pi με Debian 13.
+
+```bash
+sudo apt install nmap tcpdump netcat-openbsd bsdextrautils \
+  ffmpeg python3-cryptography git
+git clone https://github.com/mossygr/camera-lab
+cd camera-lab
+```
+
+Το `nmap`, το `tcpdump` και το `openssl` είναι γνωστά εργαλεία. Το πρωτόκολλο της κάμερας όμως δεν το υποστηρίζουν, γι' αυτό γράψαμε πέντε μικρά scripts σε Python. Το μεγαλύτερο έχει 56 γραμμές και το καθένα κάνει ένα βήμα:
+
+| Script | Τι κάνει |
+|---|---|
+| `signin.py` | Login στον λογαριασμό Xiaomi, μία φορά |
+| `getkeys.py` | Φτιάχνει key pair και ζητά από το cloud τα στοιχεία της κάμερας |
+| `discover.py` | Στέλνει ένα discovery request και τυπώνει την απάντηση |
+| `login.py` | Ανοίγει session και κάνει login |
+| `stream.py` | Λαμβάνει το video, το αποκρυπτογραφεί και το γράφει στο stdout |
+
+Τα πρωτόκολλα είναι σε τρία αρχεία που διαβάζονται ξεχωριστά: `cloud.py` για το HTTPS API, `tutk.py` για τη session και `miss.py` για την κρυπτογράφηση. Τα κρίσιμα κομμάτια τους υπάρχουν και στο κείμενο. Τη μορφή των μηνυμάτων τη διαβάσαμε στον κώδικα του [go2rtc](https://github.com/AlexxIT/go2rtc), ενός open source προγράμματος που υποστηρίζει αυτές τις κάμερες.
+
+## Μέρος 1. Host discovery \{#discovery\}
+
+**Layer 2 και 3.** Βρίσκουμε την IP και τη MAC της κάμερας.
+
+[?] Ποιος host του 192.168.1.0/24 είναι η κάμερα;
+
+```bash
+nmap -sn 192.168.1.0/24 | grep -i -A1 camera
+CAM=192.168.1.20
+ip neigh show $CAM
+grep 788B2A /usr/share/nmap/nmap-mac-prefixes
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `nmap -sn` | Host discovery (ping scan) σε όλο το /24, χωρίς port scan |
+| `grep -i -A1 camera` | Κρατά τη γραμμή με τη λέξη camera και την επόμενη (`-A1`), χωρίς διάκριση κεφαλαίων (`-i`) |
+| `CAM=…` | Μεταβλητή του shell, για να μη γράφουμε την IP σε κάθε εντολή |
+| `ip neigh show` | Το ARP table του Pi, όπως το `show ip arp` στο IOS |
+| `grep 788B2A …` | Αναζητά το OUI, τα πρώτα 24 bits της MAC, στη λίστα κατασκευαστών του nmap |
+
+![Το nmap βρίσκει την chuangmi_camera_ipc019 στην 192.168.1.20, το ARP table δίνει MAC με OUI 78:8b:2a και ο κατάλογος του nmap τον κατασκευαστή](/assets/img/xiaomi-camera/host.webp "Απόδειξη 1. IP από το host discovery, MAC από το ARP table, κατασκευαστής από το OUI.")
+
+[+] Η κάμερα είναι η 192.168.1.20. Το όνομά της, `chuangmi_camera_ipc019`, το έδωσε ο DNS server του router. Το OUI `78:8b:2a` ανήκει στη Zhen Shi και όχι στη Xiaomi, κάτι συνηθισμένο: δηλώνει τον κατασκευαστή του network interface, όχι τη μάρκα της συσκευής.
+
+**Πώς ξέρει το nmap ποιος host είναι up;** Χωρίς root δοκιμάζει TCP σύνδεση στις θύρες 80 και 443. Ακόμα και ένα RST αρκεί, γιατί αποδεικνύει ότι κάποιος απάντησε. Με `sudo` στέλνει ARP requests και τυπώνει μαζί τη MAC και τον κατασκευαστή. Αυτό εξυπηρετεί αν ο router σου δεν δίνει ονόματα:
+
+```bash
+sudo nmap -sn 192.168.1.0/24
+```
+
+Η IP δόθηκε με DHCP. Με ένα DHCP reservation στον router, η κάμερα θα έχει πάντα την ίδια.
+
+## Μέρος 2. Port scan \{#ports\}
+
+**Layer 4.** Βρίσκουμε σε ποια θύρα ακούει η κάμερα.
+
+### TCP \{#tcp\}
+
+[?] Οι IP κάμερες δίνουν συνήθως video με RTSP, στην TCP 554. Έχει αυτή κάποια ανοιχτή TCP θύρα;
+
+```bash
+nmap -n -sT -p- $CAM
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `-n` | Χωρίς DNS resolution |
+| `-sT` | TCP connect scan: δοκιμάζει το three-way handshake σε κάθε θύρα. SYN-ACK σημαίνει open, RST σημαίνει closed |
+| `-p-` | Όλες οι θύρες, από την 1 ως την 65535 |
+
+![Το nmap αναφέρει 65535 closed tcp ports, conn-refused, σε 19,9 δευτερόλεπτα](/assets/img/xiaomi-camera/tcp.webp "Απόδειξη 2. Όλες οι TCP θύρες είναι closed.")
+
+[+] Και οι 65.535 θύρες απάντησαν με RST (`conn-refused`). Η κάμερα δεν έχει καμία υπηρεσία σε TCP. Επόμενος έλεγχος, το UDP.
+
+### UDP \{#udp\}
+
+Στο UDP δεν υπάρχει handshake. Το nmap στέλνει ένα datagram και βγάζει συμπέρασμα από αυτό που επιστρέφει:
+
+<Probes lang="el"/>
+
+- **closed**: το λειτουργικό σύστημα της κάμερας στέλνει ICMP Destination Unreachable, Port Unreachable (Type 3, Code 3).
+- **open|filtered**: δεν επιστρέφει τίποτα. Είτε ένα firewall απέρριψε το datagram, είτε μια εφαρμογή το έλαβε και το αγνόησε, επειδή δεν αναγνώρισε το payload.
+- **open**: επιστρέφει UDP απάντηση.
+
+Δεν ελέγχουμε όλες τις θύρες. Η κάμερα στέλνει περίπου ένα ICMP error το δευτερόλεπτο, άρα οι 65.535 θα ήθελαν 18 ώρες. Παίρνουμε τον αριθμό της θύρας από τον κώδικα του go2rtc και τον επαληθεύουμε με scan.
+
+[?] Ακούει η κάμερα στην UDP 32761;
+
+```bash
+curl -s https://raw.githubusercontent.com/AlexxIT/go2rtc/v1.11.0/pkg/tutk/conn.go | grep Port:
+sudo nmap -sU -p 32755-32767,54321 --max-rate 1 $CAM | grep -E 'PORT|udp'
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `curl -s … \| grep Port:` | Κατεβάζει ένα αρχείο του go2rtc και κρατά τη γραμμή που ορίζει τη θύρα |
+| `sudo` | Το `-sU` διαβάζει τα ICMP errors από raw socket, άρα θέλει root |
+| `-sU` | UDP scan |
+| `-p …` | Η 32761, οι γειτονικές της για σύγκριση, και η 54321, που χρησιμοποιούν οι συσκευές Xiaomi για ρυθμίσεις |
+| `--max-rate 1` | Ένα πακέτο το δευτερόλεπτο, όσα ICMP errors στέλνει η κάμερα. Σε ένα πιο γρήγορο scan, 24 από τις 41 κλειστές θύρες εμφανίστηκαν `open\|filtered` |
+
+![Ο κώδικας του go2rtc ορίζει Port 32761. Στο scan οι γειτονικές θύρες είναι closed, η 32761 και η 54321 open|filtered](/assets/img/xiaomi-camera/udp.webp "Απόδειξη 3. Οι γειτονικές θύρες είναι closed, η 32761 είναι open|filtered.")
+
+[+] Οι γειτονικές θύρες έστειλαν ICMP Port Unreachable, η 32761 και η 54321 όχι. Ένα firewall θα έκοβε πιθανότατα και τις γειτονικές. Άρα το πιο πιθανό είναι ότι στις δύο αυτές θύρες ακούει εφαρμογή.
+
+> Το `bo2k` δίπλα στην 54321 δεν είναι εύρημα. Το nmap τυπώνει το όνομα που έχει η θύρα στον κατάλογό του, χωρίς να ελέγξει ποια εφαρμογή ακούει.
+
+### Έγκυρο payload \{#miio\}
+
+[?] Αν το payload είναι έγκυρο, θα απαντήσει η εφαρμογή; Το δοκιμάζουμε στην 54321, όπου το πρωτόκολλο είναι [τεκμηριωμένο](https://github.com/OpenMiHome/mihome-binary-protocol/blob/master/doc/PROTOCOL.md). Λέγεται miIO. Το πρώτο του μήνυμα έχει 32 bytes: `2131` είναι το magic, `0020` το μήκος (32) και τα υπόλοιπα 28 bytes είναι `FF`.
+
+```bash
+HELLO=21310020FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+echo $HELLO | basenc -d --base16 | nc -u -w1 $CAM 54321 | hexdump -C
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `basenc -d --base16` | Μετατρέπει τα 64 hex ψηφία σε 32 bytes |
+| `nc -u -w1` | Netcat με UDP: στέλνει ό,τι διαβάζει ως datagram και τερματίζει μετά από 1 δευτερόλεπτο χωρίς κίνηση |
+| `hexdump -C` | Τυπώνει την απάντηση σε hex και ASCII |
+
+![Η κάμερα απαντά με 32 bytes που αρχίζουν με 21 31 00 20. Το device ID είναι καλυμμένο](/assets/img/xiaomi-camera/miio.webp "Απόδειξη 4. Με έγκυρο payload, η ίδια θύρα απαντά.")
+
+[+] Η κάμερα απάντησε με 32 bytes, άρα η 54321 είναι open. Το `open|filtered` σήμαινε απλώς ότι το nmap δεν έστειλε έγκυρο payload.
+
+Το miIO είναι για ρυθμίσεις και δεν μεταφέρει video. Για την 32761 το έγκυρο payload περιέχει ένα αναγνωριστικό της κάμερας, το **UID**. Το έχει το Xiaomi cloud.
+
+## Μέρος 3. Τα κλειδιά \{#keys\}
+
+Πριν στείλει video, η κάμερα απαιτεί δύο πράγματα. Είναι τα ίδια που έχει να λύσει και ένα IPsec VPN:
+
+- **Authentication.** Ο client αποδεικνύει ότι έχει άδεια από τον ιδιοκτήτη. Εδώ γίνεται με το `sign`, μια έγκριση που εκδίδει το cloud.
+- **Encryption.** Οι δύο πλευρές χρειάζονται το ίδιο συμμετρικό κλειδί. Εδώ είναι το **shared key**, και υπολογίζεται με Diffie–Hellman, όπως στο IKE.
+
+### Ποια κλειδιά υπάρχουν \{#which-keys\}
+
+| Κλειδί | Πού βρίσκεται | Μεταδίδεται; |
+|---|---|---|
+| Private key του Pi | Μόνο στο Pi. Το φτιάχνουμε εμείς | Ποτέ |
+| Public key του Pi | Υπολογίζεται από το private key του Pi | Ναι, στο cloud και στην κάμερα |
+| Private key της κάμερας | Στην κάμερα. Δεν το βλέπουμε | Όχι |
+| Public key της κάμερας | Υπολογίζεται από το private key της κάμερας | Ναι, μας το δίνει το cloud |
+| **Shared key** | Το υπολογίζει κάθε πλευρά μόνη της | **Ποτέ** |
+
+Το κλειδί του video, δηλαδή, δεν μας το έδωσε κανείς. Πήραμε το public key της κάμερας και το υπολογίσαμε. Αυτή είναι όλη η ανταλλαγή μηνυμάτων:
+
+<KeyFlow lang="el"/>
+
+Εδώ κάνουμε το 1 και το 2. Τα υπόλοιπα γίνονται στα Μέρη 4 και 5.
+
+### Πώς τα πήραμε \{#cloud\}
+
+**Login, μία φορά.** Το `signin.py` τυπώνει έναν σύνδεσμο της Xiaomi. Τον ανοίγεις στον browser και συνδέεσαι εκεί, με τον λογαριασμό που έχει την κάμερα. Το script δεν βλέπει το password. Λαμβάνει ένα token και το αποθηκεύει στο `~/.config/camera-lab/account.json`, μαζί με το device ID (`did`) της κάμερας.
+
+```bash
+python3 signin.py
+```
+
+**Αίτημα για τα κλειδιά.** Το `getkeys.py` φτιάχνει ένα key pair στο Pi και στέλνει το public key στο API της Xiaomi. Αυτό είναι το κομμάτι του κώδικα που το κάνει:
+
+```python title="cloud.py"
+private, public = miss.generate_keypair()    # X25519, 32 bytes each
+path = '/v2/device/miss_get_vendor'
+request = {
+    'app_pubkey': public.hex(),              # the private key never leaves this computer
+    'did': account['did'],                   # the device ID of the camera
+    'support_vendors': 'TUTK_CS2_MTP',       # the protocols that the official app supports
+}
+api = Cloud(account['user'], account['pass_token'])
+response = api.request(path, request, account['region'])
+```
+
+Η πρώτη γραμμή κάνει ό,τι και το `crypto key generate rsa` στο IOS: ένα private και ένα public key. Οι δύο τελευταίες είναι ένα HTTPS POST με το token του λογαριασμού.
+
+[?] Τι απαντά το cloud;
+
+```bash
+python3 getkeys.py
+```
+
+![Το request με app_pubkey, did και support_vendors, και το response με p2p_id, public_key και sign](/assets/img/xiaomi-camera/getkeys.webp "Απόδειξη 5. Πάνω το request, κάτω το response του cloud. Στη θέση κάθε κλειδιού τυπώνεται το fingerprint του.")
+
+Το fingerprint (`SHA256:…`) είναι η αρχή του hash ενός κλειδιού, όπως στο SSH. Δεν αποκαλύπτει το κλειδί, αλλά δείχνει πότε το ίδιο κλειδί εμφανίζεται ξανά.
+
+| Πεδίο | Τι είναι και πού χρησιμοποιείται |
+|---|---|
+| `p2p_id` | Το UID της κάμερας, 20 χαρακτήρες. Το θέλει το [discovery](#hello) στο Μέρος 4 |
+| `public_key` | Το public key της κάμερας. Με αυτό υπολογίζουμε το [shared key](#key-exchange), αμέσως μετά |
+| `sign` | Η έγκριση του cloud για το δικό μας public key, 32 bytes. Το θέλει το [login](#login) στο Μέρος 4 |
+
+[+] Έχουμε ό,τι χρειάζεται: το δικό μας private key, το public key της κάμερας και το `sign`. Το script τα αποθήκευσε στο `~/.config/camera-lab/keys.json`, και από εδώ και πέρα δεν χρειαζόμαστε το cloud.
+
+Σε όρους AAA, το `signin.py` έκανε το authentication του λογαριασμού και το `getkeys.py` πήρε το authorization για τη συγκεκριμένη κάμερα.
+
+### Πώς ταιριάζουν \{#key-exchange\}
+
+Στο Diffie–Hellman κάθε πλευρά συνδυάζει το **δικό της private key** με το **public key της άλλης**, και το αποτέλεσμα είναι ίδιο και στις δύο.
+
+[?] Ισχύει; Το ελέγχουμε πρώτα με μικρούς αριθμούς. Οι παράμετροι είναι δημόσιες: βάση 5 και modulo 23. Private key 6 για το Pi και 15 για την κάμερα.
+
+```bash
+echo $((5**6 % 23))      # public key of the Pi
+echo $((5**15 % 23))     # public key of the camera
+echo $((19**6 % 23))     # shared key on the Pi
+echo $((8**15 % 23))     # shared key on the camera
+```
+
+Το `**` είναι ύψωση σε δύναμη και το `%` το υπόλοιπο της διαίρεσης (mod).
+
+![Οι τέσσερις πράξεις δίνουν 8, 19, 2 και 2](/assets/img/xiaomi-camera/numbers.webp "Απόδειξη 6. Τα public keys είναι 8 και 19. Το shared key είναι 2 και στις δύο πλευρές.")
+
+[+] Και οι δύο πλευρές υπολόγισαν το 2, χωρίς να το στείλει καμία.
+
+<KeyExchange lang="el"/>
+
+Όποιος κάνει capture βλέπει το 8 και το 19. Για να φτάσει στο 2, χρειάζεται ένα από τα δύο private keys. Με τόσο μικρούς αριθμούς το βρίσκει με λίγες δοκιμές. Η κάμερα χρησιμοποιεί **X25519**, με κλειδιά των 32 bytes, όπου οι δοκιμές δεν είναι εφικτές. Στο IKE ο ίδιος αλγόριθμος είναι το DH group 31.
+
+[?] Τώρα με πραγματικά κλειδιά X25519. Φτιάχνουμε με το `openssl` ένα key pair για το Pi και ένα για μια υποθετική κάμερα.
+
+```bash
+mkdir /tmp/dh && cd /tmp/dh
+openssl genpkey -algorithm X25519 -out pi.key
+openssl genpkey -algorithm X25519 -out cam.key
+openssl pkey -in pi.key  -pubout -out pi.pub
+openssl pkey -in cam.key -pubout -out cam.pub
+PI_KEY=$(openssl pkeyutl -derive -inkey pi.key -peerkey cam.pub | basenc --base16)
+CAM_KEY=$(openssl pkeyutl -derive -inkey cam.key -peerkey pi.pub | basenc --base16)
+echo $PI_KEY
+echo $CAM_KEY
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `genpkey -algorithm X25519` | Παράγει ένα private key |
+| `pkey -in … -pubout` | Υπολογίζει το public key από το private |
+| `pkeyutl -derive` | Υπολογίζει το shared key |
+| `-inkey` | Το δικό μας private key |
+| `-peerkey` | Το public key της άλλης πλευράς |
+| `basenc --base16` | Τυπώνει τα 32 bytes ως 64 hex ψηφία |
+
+![Το PI_KEY και το CAM_KEY είναι ο ίδιος αριθμός των 64 hex ψηφίων](/assets/img/xiaomi-camera/exchange.webp "Απόδειξη 7. Το Pi και η κάμερα υπολογίζουν το ίδιο κλειδί, από διαφορετικά αρχεία.")
+
+[+] Τα δύο αποτελέσματα είναι ίδια. Αυτό σημαίνει ότι τα κλειδιά ταιριάζουν: `pi.key` με `cam.pub` δίνει το ίδιο με `cam.key` και `pi.pub`.
+
+### Από το shared key στην κρυπτογράφηση \{#cipher\}
+
+Το shared key χρησιμοποιείται σε έναν συμμετρικό αλγόριθμο: το ίδιο κλειδί κρυπτογραφεί και αποκρυπτογραφεί. Η κάμερα χρησιμοποιεί τον **ChaCha20**, εκεί που ένα VPN έχει συνήθως AES.
+
+[?] Μπορεί το Pi να διαβάσει ό,τι κρυπτογράφησε η κάμερα; Συνεχίζουμε στο ίδιο terminal.
+
+```bash
+NONCE=00000000000000000000000000000001
+echo 'hello from the camera' | openssl enc -chacha20 -K $CAM_KEY -iv $NONCE > msg
+hexdump -C msg
+openssl enc -d -chacha20 -K $PI_KEY -iv $NONCE < msg
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `enc -chacha20` | Κρυπτογράφηση με ChaCha20 |
+| `-d` | Αποκρυπτογράφηση |
+| `-K` | Το κλειδί, σε hex |
+| `-iv` | Το **nonce**, ένας αριθμός που χρησιμοποιείται μία φορά με κάθε κλειδί. Δεν είναι μυστικός. Χάρη σε αυτόν, δύο ίδια μηνύματα δίνουν διαφορετικό ciphertext |
+
+![Το hexdump δείχνει τυχαία bytes και η αποκρυπτογράφηση δίνει ξανά hello from the camera](/assets/img/xiaomi-camera/cipher.webp "Απόδειξη 8. Κρυπτογράφηση με το CAM_KEY, αποκρυπτογράφηση με το PI_KEY.")
+
+[+] Μπορεί. Ό,τι κρυπτογραφήθηκε με το κλειδί της μιας πλευράς αποκρυπτογραφήθηκε με το κλειδί της άλλης.
+
+Με την πραγματική κάμερα γίνεται το ίδιο. Αλλάζει μόνο η προέλευση κάθε κλειδιού:
+
+| Στη δοκιμή | Στην πραγματική κάμερα |
+|---|---|
+| `pi.key` | Το private key που έφτιαξε το `getkeys.py` |
+| `pi.pub` | Το `app_pubkey` που στείλαμε στο cloud. Η κάμερα το λαμβάνει στο login |
+| `cam.key` | Μέσα στην κάμερα |
+| `cam.pub` | Το `public_key` στην απάντηση του cloud |
+| `PI_KEY` | Το shared key που υπολογίζουν το `login.py` και το `stream.py` |
+| `NONCE` | Τα πρώτα 8 bytes κάθε κρυπτογραφημένου καρέ |
+
+Στην Python ο υπολογισμός είναι τρεις γραμμές:
+
+```python title="miss.py"
+def shared_key(private, peer_public):
+    ours = X25519PrivateKey.from_private_bytes(private)
+    theirs = X25519PublicKey.from_public_bytes(peer_public)
+    return _hsalsa20(ours.exchange(theirs))
+```
+
+Το `ours.exchange(theirs)` κάνει ό,τι και το `pkeyutl -derive`. Το `_hsalsa20` είναι ένα επιπλέον βήμα του πρωτοκόλλου, το key derivation: μετατρέπει το αποτέλεσμα στο τελικό κλειδί των 32 bytes, όπως το [crypto_box](https://nacl.cr.yp.to/box.html) της βιβλιοθήκης NaCl.
+
+## Μέρος 4. Session και login \{#session\}
+
+Το πρωτόκολλο της κάμερας λέγεται **TUTK**. Τα μηνύματά του είναι το payload των UDP datagrams.
+
+### Discovery \{#hello\}
+
+Το πρώτο μήνυμα, το discovery request, έχει 68 bytes και περιέχει το UID που πήραμε από το cloud:
+
+<MessageFormat lang="el"/>
+
+Το στέλνουμε με ένα UDP socket:
+
+```python title="discover.py"
+message = tutk.discovery(uid, os.urandom(8))               # 68 bytes, with a random session ID
+datagram = tutk.obfuscate(message)
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)    # IPv4, UDP
+sock.settimeout(2)
+sock.sendto(datagram, (address, tutk.DISCOVERY_PORT))
+```
+
+[?] Στο Μέρος 2 η 32761 ήταν `open|filtered`. Απαντά σε έγκυρο payload; Ανοίγουμε δύο terminals. Στο πρώτο τρέχει το capture, στο δεύτερο ο client, μία φορά με το σωστό UID και μία με λάθος.
+
+```bash
+# terminal 1
+CAM=192.168.1.20
+sudo tcpdump -t -ni any -x -s 64 -c 2 udp and host $CAM
+
+# terminal 2
+cd ~/camera-lab
+python3 discover.py
+python3 discover.py --uid AAAAAAAAAAAAAAAAAAAA
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `-t` | Χωρίς timestamp |
+| `-n` | Διευθύνσεις και θύρες με αριθμούς, χωρίς DNS |
+| `-i any` | Capture σε όλα τα interfaces |
+| `-x` | Τυπώνει το πακέτο σε hex, από το IPv4 header και μετά |
+| `-s 64` | Snapshot length: κρατά μόνο τα πρώτα 64 bytes κάθε πακέτου. Τα 20 είναι το link-layer header του `-i any`, που δεν τυπώνεται |
+| `-c 2` | Τερματίζει μετά από 2 πακέτα |
+| `udp and host $CAM` | Capture filter: μόνο UDP από και προς την κάμερα |
+
+![Το request των 68 bytes προς την 32761 και η απάντηση των 200 bytes από την 58574, σε hex](/assets/img/xiaomi-camera/capture.webp "Απόδειξη 9. Terminal 1: το request προς την 32761 και η απάντηση από την 58574.")
+
+Το hex του πρώτου πακέτου, χωρισμένο στα πεδία των headers:
+
+<Headers lang="el"/>
+
+![Με το σωστό UID έρχεται απάντηση 200 bytes σε 4 ms, με λάθος UID καμία απάντηση σε 2 δευτερόλεπτα](/assets/img/xiaomi-camera/discover.webp "Απόδειξη 10. Terminal 2: απάντηση σε 4 ms με το σωστό UID, καμία με λάθος.")
+
+[+] Με το σωστό UID η κάμερα απάντησε, άρα η UDP 32761 είναι **open**. Με λάθος UID δεν απαντά. Έτσι εξηγείται το `open|filtered` της [Απόδειξης 3](#evidence-3): η εφαρμογή απορρίπτει, χωρίς ICMP error, ό,τι δεν περιέχει το UID της.
+
+Δύο ακόμα συμπεράσματα από το capture:
+
+- **Η απάντηση ήρθε από την 58574.** Η 32761 είναι μόνο για το discovery και η session συνεχίζει στη νέα θύρα. Το ίδιο κάνει το TFTP: ο server ακούει στην UDP 69 και απαντά από άλλη θύρα.
+- **Το payload έχει αλλάξει.** Το `04 02 19 02` μεταδόθηκε ως `6e 4c 9d 8c`. Το TUTK εφαρμόζει **obfuscation**: XOR με τη σταθερή φράση `Charlie is the designer of P2P!!` και αναδιάταξη των bits. Η φράση είναι ίδια σε όλες τις συσκευές και υπάρχει στον κώδικα του go2rtc, άρα δεν προσφέρει confidentiality.
+
+Confidentiality δίνει μόνο η κρυπτογράφηση του Μέρους 3. Η διαφορά φαίνεται αν περάσουμε την ίδια εικόνα και από τα δύο:
+
+<Pictures name="obfuscation-encryption" caption="Μετά το obfuscation διακρίνονται ακόμα το παράθυρο και ο καναπές. Μετά το encryption, τίποτα." items={[{ src: '/assets/img/xiaomi-camera/room.webp', alt: 'Ένα σαλόνι το βράδυ, με καναπέ, παράθυρο, λάμπα και μια γάτα', text: 'αρχική' }, { src: '/assets/img/xiaomi-camera/obfuscated.webp', alt: 'Χρωματιστές γραμμές, όπου διακρίνονται ακόμα το παράθυρο και ο καναπές', text: 'obfuscation' }, { src: '/assets/img/xiaomi-camera/encrypted.webp', alt: 'Κουκκίδες χωρίς κανένα σχήμα', text: 'encryption' }]}/>
+
+### Login \{#login\}
+
+Ο client στέλνει το public key του και το `sign` με την εντολή `0x100`, και η κάμερα απαντά με την `0x101`.
+
+[?] Ελέγχει η κάμερα το `sign`; Κάνουμε login μία φορά κανονικά και μία με `--tamper`, που αλλάζει ένα ψηφίο του.
+
+```bash
+python3 login.py
+python3 login.py --tamper | tail -4
+```
+
+![Το login request με public_key και sign, η απάντηση success, και failed code 3 όταν αλλάζει ένα ψηφίο του sign](/assets/img/xiaomi-camera/login.webp "Απόδειξη 11. Με το σωστό sign η απάντηση είναι success, με ένα λάθος ψηφίο failed.")
+
+[+] Το ελέγχει. Δεν αρκεί, λοιπόν, να ξέρει κάποιος την IP και το UID: χρειάζεται και έγκριση από το cloud.
+
+Σύγκρινε τα fingerprints με την [Απόδειξη 5](#evidence-5). Το `public_key` είναι το ίδιο `3a1a…` και το `sign` το ίδιο `9f7f…`, άρα η κάμερα έλαβε ακριβώς αυτά που ενέκρινε το cloud. Η γραμμή `shared key` είναι ο υπολογισμός του Μέρους 3, αυτή τη φορά με τα πραγματικά κλειδιά.
+
+Μετά το login έχουν και οι δύο πλευρές το shared key, και κάθε επόμενη εντολή μεταδίδεται κρυπτογραφημένη. Με ποιον αλγόριθμο επαληθεύει η κάμερα το `sign` δεν το ξέρουμε. Έχει 32 bytes, άρα δεν είναι υπογραφή Ed25519, που έχει 64.
+
+> Μετά από ένα αποτυχημένο login η κάμερα δεν δέχεται ούτε τα προηγούμενα κλειδιά. Τρέξε ξανά το `getkeys.py` πριν συνεχίσεις.
+
+## Μέρος 5. Το video \{#video\}
+
+Από εδώ και πέρα **καρέ** είναι μία εικόνα του video. Το frame το κρατάμε για το Ethernet.
+
+### Capture \{#capture\}
+
+[?] Πώς μοιάζει η κίνηση όταν ζητάμε video;
+
+```bash
+# terminal 1
+sudo tcpdump -ni any -U -w - udp and host $CAM > cam.pcap
+
+# terminal 2
+python3 stream.py --seconds 4 > /dev/null
+
+# terminal 1: Ctrl+C, και μετά
+tcpdump -t -nr cam.pcap -c 10
+tcpdump -t -nr cam.pcap | awk '{print $2, $NF}' | sort | uniq -c | sort -rn | head -4
+```
+
+| Τμήμα | Σημασία |
+|---|---|
+| `-w - … > cam.pcap` | Αποθηκεύει τα πακέτα σε αρχείο pcap. Ανοίγει και με το Wireshark |
+| `-U` | Γράφει κάθε πακέτο αμέσως, χωρίς να περιμένει να γεμίσει ο buffer |
+| `-r cam.pcap` | Διαβάζει από το αρχείο. Δεν χρειάζεται root |
+| `awk '{print $2, $NF}'` | Κρατά τη δεύτερη στήλη (In ή Out) και την τελευταία (μήκος) |
+| `sort \| uniq -c \| sort -rn` | Μετρά τις ίδιες γραμμές, με τις πιο συχνές πρώτες |
+
+![Τα πρώτα δέκα datagrams της session και η μέτρηση: 406 εισερχόμενα των 1080 bytes, 97 εξερχόμενα των 52](/assets/img/xiaomi-camera/session.webp "Απόδειξη 12. Η αρχή της session και τα πιο συχνά μήκη. Τα 1080 bytes είναι το video, τα 52 τα ACK.")
+
+[+] Το video είναι τα 406 datagrams των 1080 bytes από την κάμερα. Τα 97 των 52 bytes από το Pi είναι ACK. Με τα headers, ένα datagram του video γίνεται 1080 + 8 + 20 = 1108 bytes. Είναι κάτω από το MTU των 1500, άρα δεν γίνεται IP fragmentation.
+
+Το UDP δεν έχει ACK. Τα προσθέτει το TUTK, που υλοποιεί πάνω από το UDP όσα έχει ήδη το TCP:
+
+| Στο TCP | Στο TUTK, πάνω από UDP |
+|---|---|
+| Three-way handshake | Discovery request και response |
+| Σύνδεση = IP και θύρες | Session ID, 8 bytes |
+| Sequence number ανά byte | Sequence number ανά datagram του video |
+| ACK και retransmission | Το ίδιο για τις εντολές. Αν χαθεί κομμάτι ενός καρέ, ο client απορρίπτει το καρέ |
+
+### Segmentation και reassembly \{#chunks\}
+
+Ένα καρέ δεν χωρά σε ένα datagram. Η κάμερα το χωρίζει σε **chunks** και ο client το ενώνει ξανά με τα sequence numbers:
+
+<Chunks lang="el"/>
+
+Όταν το καρέ είναι πλήρες, αποκρυπτογραφείται με το shared key. Είναι η ίδια πράξη με την [Απόδειξη 8](#evidence-8):
+
+```python title="miss.py"
+def decrypt(data, key):
+    nonce, ciphertext = data[:8], data[8:]
+    return _chacha20(ciphertext, nonce, key)
+```
+
+[?] Τι περιέχουν τα καρέ; Με `--list` το `stream.py` τυπώνει μία γραμμή για το καθένα: χρόνο, τύπο, μέγεθος, πλήθος datagrams, και τα πρώτα bytes πριν και μετά την αποκρυπτογράφηση.
+
+```bash
+python3 stream.py --list --seconds 4 | head -7
+python3 stream.py --list --seconds 13 | grep ' I '
+```
+
+![Η λίστα των καρέ. Τα κρυπτογραφημένα bytes διαφέρουν κάθε φορά, τα αποκρυπτογραφημένα αρχίζουν με 00 00 00 01. Τα I-frames έρχονται κάθε 3 δευτερόλεπτα](/assets/img/xiaomi-camera/list.webp "Απόδειξη 13. Μετά την αποκρυπτογράφηση κάθε καρέ αρχίζει με 00 00 00 01. Ένα I-frame έρχεται κάθε 3 δευτερόλεπτα.")
+
+[+] Πριν από την αποκρυπτογράφηση τα bytes διαφέρουν σε κάθε καρέ. Μετά αρχίζουν όλα με `00 00 00 01`, το start code του **H.265**. Το επόμενο byte δηλώνει τον τύπο: `40` στην αρχή ενός I-frame, `02` σε ένα P-frame.
+
+- **I-frame**: ολόκληρη εικόνα, εδώ από 59 ως 148 KB. Έρχεται μία φορά στα 60 καρέ.
+- **P-frame**: μόνο οι διαφορές από τα προηγούμενα καρέ, εδώ 4 ως 5 KB.
+
+Ο decoder ξεκινά πάντα από I-frame. Αν χαθεί ένα chunk, η εικόνα αποκαθίσταται στο επόμενο, δηλαδή μετά από 3 δευτερόλεπτα το πολύ.
+
+<Sizes lang="el" caption="159 καρέ σε 8 δευτερόλεπτα, από μια δεύτερη εκτέλεση. Ο μέσος ρυθμός είναι 0,9 Mbit/s. Χωρίς συμπίεση θα ήταν 498."/>
+
+### Ταιριάζουν τα πραγματικά κλειδιά; \{#proof\}
+
+[?] Το shared key το υπολογίσαμε εμείς. Είναι το ίδιο με της κάμερας; Αποκρυπτογραφούμε μία φορά με αυτό και μία με `--wrong-key`, που αλλάζει ένα bit του. Το `ffprobe` διαβάζει το αποτέλεσμα από το stdin (`-`) και τυπώνει τι video περιέχει.
+
+```bash
+python3 stream.py --seconds 3 | ffprobe -hide_banner -
+python3 stream.py --seconds 3 --wrong-key | ffprobe -hide_banner -
+```
+
+![Με το σωστό κλειδί το ffprobe βρίσκει hevc 1920x1080, με λάθος κλειδί γράφει Invalid data found when processing input](/assets/img/xiaomi-camera/ffprobe.webp "Απόδειξη 14. Το ίδιο stream με το σωστό κλειδί και με ένα bit αλλαγμένο.")
+
+[+] Με το κλειδί μας το `ffprobe` βρίσκει H.265 (`hevc`) στα 1920×1080. Με ένα λάθος bit δεν βρίσκει τίποτα. Άρα το Pi και η κάμερα έχουν το ίδιο κλειδί, χωρίς να έχει μεταδοθεί ποτέ.
+
+## Μέρος 6. Αναπαραγωγή \{#play\}
+
+[?] Το `stream.py` γράφει H.265 στο stdout. Το παίζει ένας συνηθισμένος player;
+
+```bash
+python3 stream.py | ffplay -loglevel error -
+```
+
+![Το terminal με την εντολή και το παράθυρο του ffplay, όπου μια ζωγραφισμένη γάτα περπατά σε ένα σαλόνι](/assets/img/xiaomi-camera/play.webp "Απόδειξη 15. Το video στο ffplay. Για να μη δημοσιευτεί εικόνα από το σπίτι, εδώ απαντά ένας simulator που στέλνει μια ζωγραφιά με το ίδιο πρωτόκολλο.")
+
+[+] Το παίζει. Από τη MAC ως την εικόνα, κάθε βήμα έγινε από το δικό μας terminal.
+
+Σε σύνδεση SSH το `ffplay` δεν έχει οθόνη. Εκεί αποθηκεύεις ένα απόσπασμα και το ανοίγεις σε άλλον υπολογιστή:
+
+```bash
+python3 stream.py --seconds 10 | ffmpeg -framerate 20 -i - -c copy camera.mp4
+```
+
+Το `-c copy` αντιγράφει το H.265 χωρίς νέα κωδικοποίηση. Το `-framerate 20` χρειάζεται, γιατί το stream στο stdout δεν έχει timestamps.
+
+### Στο κινητό \{#phone\}
+
+Οι browsers δεν υποστηρίζουν TUTK. Το Pi αποκρυπτογραφεί κάθε καρέ, το τοποθετεί σε **fragmented MP4** και το στέλνει με HTTP. Η σελίδα το παίζει με Media Source Extensions. Ο κώδικας είναι στα `live.py` και `mp4.py`.
+
+[?] Αντέχει σε συνεχή χρήση;
+
+![Η σελίδα της κάμερας στον browser: η γάτα στο σαλόνι και από κάτω 17 καρέ το δευτερόλεπτο](/assets/img/xiaomi-camera/page-el.webp "Απόδειξη 16. Το ίδιο stream σε σελίδα, πάλι με τον simulator.")
+
+[+] Ναι. Με την πραγματική κάμερα έπαιξε στο κινητό 46 λεπτά χωρίς διακοπή, με 16,6 καρέ το δευτερόλεπτο και μεγαλύτερη παύση 0,15 δευτερόλεπτα. Το Pi δεν αποκωδικοποιεί το video, γι' αυτό του αρκεί το 6,6 % ενός πυρήνα.
+
+## Encapsulation \{#encapsulation\}
+
+Όλα τα επίπεδα μαζί, για ένα chunk του video:
+
+<Encapsulation lang="el"/>
+
+| OSI layer | Τι προσθέτει |
+|---|---|
+| 7 Application | **H.265**: συμπίεση του video. Απόδειξη [13](#evidence-13) και [14](#evidence-14) |
+| 6 Presentation | **ChaCha20**: κρυπτογράφηση, με nonce 8 bytes. Απόδειξη [8](#evidence-8) και [14](#evidence-14) |
+| 5 Session | **TUTK**: session ID, sequence numbers, ACK και obfuscation. Απόδειξη [10](#evidence-10) και [12](#evidence-12) |
+| 4 Transport | **UDP**: source και destination port. Απόδειξη [3](#evidence-3) και [9](#evidence-9) |
+| 3 Network | **IPv4**: διευθύνσεις IP. Απόδειξη [9](#evidence-9) |
+| 2 Data Link | **Ethernet, Wi-Fi**: διευθύνσεις MAC. Απόδειξη [1](#evidence-1) |
+
+Στο μοντέλο TCP/IP τα τρία πρώτα ανήκουν όλα στο application layer. Τα υλοποιεί το πρόγραμμά μας και όχι το λειτουργικό σύστημα.
+
+## Troubleshooting \{#troubleshooting\}
+
+### Login ναι, video όχι \{#ack\}
+
+[-] Στις πρώτες δοκιμές το login πετύχαινε, αλλά αντί για video η κάμερα έστελνε συνεχώς τις ίδιες εντολές.
+
+[?] Το retransmission δείχνει ότι κάτι δεν επιβεβαιώνεται. Το ελέγχουμε στην ίδια session: 4 δευτερόλεπτα χωρίς ACK και 4 με ACK.
+
+```bash
+python3 experiments.py ack
+```
+
+![Χωρίς ACK 199 retransmissions και 0 καρέ, με ACK 0 retransmissions και 79 καρέ](/assets/img/xiaomi-camera/ack.webp "Απόδειξη 17. Χωρίς ACK η κάμερα επαναλαμβάνει τις εντολές και δεν στέλνει video.")
+
+[+] Η αιτία ήταν το ACK που έλειπε. Μόλις ο client άρχισε να στέλνει ACK, τα retransmissions σταμάτησαν και ήρθε video.
+
+### Η μία σύνδεση με video, η επόμενη χωρίς \{#sessions\}
+
+[-] Όταν ανοίγαμε και κλείναμε τον client συχνά, το login πετύχαινε αλλά κάθε δεύτερη φορά δεν ερχόταν video.
+
+[?] Υπάρχει όριο στις ταυτόχρονες sessions;
+
+```bash
+python3 experiments.py sessions
+```
+
+![Οι sessions 1, 2 και 3 έχουν video, η 4 όχι. Αφού κλείσουν όλες, το video επιστρέφει στα 23 δευτερόλεπτα](/assets/img/xiaomi-camera/sessions.webp "Απόδειξη 18. Η τέταρτη session δεν παίρνει video. Οι θέσεις ελευθερώνονται περίπου 20 δευτερόλεπτα μετά το κλείσιμο.")
+
+[+] Η κάμερα στέλνει video σε τρεις sessions, και όποια κλείσει μετρά για περίπου 20 δευτερόλεπτα ακόμα, όπως σε ένα idle timeout. Γι' αυτό το `live.py` ανοίγει μία μόνο session και μοιράζει το stream σε όσους βλέπουν.
+
+### Άλλα συμπτώματα \{#symptoms\}
+
+| Σύμπτωμα | Αιτία και λύση |
+|---|---|
+| `no reply in 2 s` με το σωστό UID | Άλλαξε η IP της κάμερας. Τρέξε ξανά `signin.py` και `getkeys.py` |
+| `failed`, code 3 | Η κάμερα δεν δέχεται πια αυτό το key pair. Τρέξε `getkeys.py` |
+| `this camera uses CS2, not TUTK` | Το μοντέλο έχει άλλο πρωτόκολλο. Το υποστηρίζει το [go2rtc](https://github.com/AlexxIT/go2rtc/blob/master/internal/xiaomi/README.md) |
+| Το API απαντά `throttle deny` | Το request δηλώνει ότι είναι browser (`User-Agent: Mozilla/5.0`). Θέλει δικό του όνομα, όπως στο `cloud.py` |
+
+## Έλεγξε τι κατάλαβες \{#check\}
+
+<details>
+<summary>1. Γιατί το nmap -sT -p- δεν βρήκε τη θύρα του video;</summary>
+
+Το `-sT` ελέγχει μόνο TCP. Η κάμερα ακούει σε UDP, και η TCP 32761 δεν έχει σχέση με την UDP 32761.
+
+</details>
+
+<details>
+<summary>2. Τι θα έπρεπε να στείλει η κάμερα για να γράψει το nmap «closed» στην UDP 32761;</summary>
+
+ICMP Destination Unreachable, Type 3 Code 3 (Port Unreachable), όπως έκανε για τις γειτονικές θύρες.
+
+</details>
+
+<details>
+<summary>3. Το Total Length στην Απόδειξη 9 είναι 0060. Πόσα bytes είναι το payload του UDP;</summary>
+
+`0x60` = 96. Αφαιρούμε 20 bytes για το IPv4 header και 8 για το UDP header: 68 bytes, όσα τυπώνει και το `discover.py`.
+
+</details>
+
+<details>
+<summary>4. Γιατί στέλνουμε στο cloud το public key και όχι το private key;</summary>
+
+Με το public key δεν υπολογίζεται το shared key. Αν έφευγε το private key, όποιος το είχε μαζί με το public key της κάμερας θα υπολόγιζε το ίδιο shared key με εμάς και θα αποκρυπτογραφούσε το video.
+
+</details>
+
+<details>
+<summary>5. Κάποιος έχει ολόκληρο το capture, από το discovery ως το video. Τι του λείπει για να δει την εικόνα;</summary>
+
+Ένα από τα δύο private keys. Το obfuscation το αφαιρεί, γιατί η φράση είναι γνωστή. Βλέπει και το public key του Pi μέσα στο login, αλλά αυτό δεν αρκεί για το shared key.
+
+</details>
+
+<details>
+<summary>6. Βάζεις την κάμερα σε ξεχωριστό VLAN και επιτρέπεις από το Pi μόνο την UDP 32761. Θα δεις video;</summary>
+
+Όχι. Στην 32761 πηγαίνει μόνο το discovery request. Η session συνεχίζει στη θύρα από την οποία απάντησε η κάμερα, εδώ την 58574. Το ACL πρέπει να επιτρέπει UDP από το Pi προς την κάμερα σε κάθε θύρα: `permit udp host <Pi> host <κάμερα>`.
+
+</details>
+
+## Σε δική σου κάμερα \{#yours\}
+
+- **Λογαριασμός.** Χρειάζεσαι τον λογαριασμό Xiaomi που έχει την κάμερα. Από εκεί δίνονται το UID και το `sign`.
+- **Πρωτόκολλο.** Τα scripts είναι για κάμερες με TUTK (`"vendor": 1` στην απάντηση του cloud). Άλλα μοντέλα έχουν CS2. Το δικό σου υπάρχει ίσως στη [λίστα του go2rtc](https://github.com/AlexxIT/go2rtc/blob/master/internal/xiaomi/DEVICES.md).
+- **Έτοιμη λύση.** Το go2rtc κάνει την ίδια δουλειά χωρίς δικό σου κώδικα, και έχει σελίδα για τον browser.
+- **Αρχεία.** Τα `account.json` και `keys.json` είναι μυστικά. Όποιος έχει το token του λογαριασμού μπορεί να δει την κάμερα, άρα δεν μπαίνουν σε git.
+
+## Νέοι όροι \{#terms\}
+
+| Όρος | Ορισμός |
+|---|---|
+| miIO | Πρωτόκολλο ρυθμίσεων των συσκευών Xiaomi, στην UDP 54321 |
+| TUTK | Πρωτόκολλο session πάνω από UDP, σε κάμερες πολλών κατασκευαστών |
+| MISS | Το επίπεδο ασφαλείας της Xiaomi πάνω από το TUTK: login και κρυπτογράφηση |
+| UID | Το αναγνωριστικό της κάμερας στο TUTK, 20 χαρακτήρες |
+| `sign` | Η έγκριση του Xiaomi cloud για ένα public key |
+| Fingerprint | Η αρχή του SHA-256 hash ενός κλειδιού |
+| X25519 | Diffie–Hellman με elliptic curve. Στο IKE είναι το DH group 31 |
+| ChaCha20 | Συμμετρικός αλγόριθμος κρυπτογράφησης |
+| Nonce | Αριθμός που χρησιμοποιείται μία φορά με κάθε κλειδί |
+| Ciphertext | Τα δεδομένα μετά την κρυπτογράφηση |
+| Obfuscation | Μετατροπή με γνωστό τρόπο, χωρίς μυστικό κλειδί |
+| Chunk | Το κομμάτι ενός καρέ που χωρά σε ένα datagram |
+| I-frame, P-frame | Ολόκληρη εικόνα, και διαφορές από τα προηγούμενα καρέ |
+| Fragmented MP4 | MP4 χωρισμένο σε μικρά τμήματα, για live video στον browser |
+
+**Αναφορές.** [nmap: host discovery](https://nmap.org/book/man-host-discovery.html), [nmap: UDP scan](https://nmap.org/book/scan-methods-udp-scan.html), [tcpdump](https://www.tcpdump.org/manpages/tcpdump.1.html), [UDP, RFC 768](https://www.rfc-editor.org/rfc/rfc768), [ICMP, RFC 792](https://www.rfc-editor.org/rfc/rfc792), [TFTP, RFC 1350](https://www.rfc-editor.org/rfc/rfc1350), [X25519, RFC 7748](https://www.rfc-editor.org/rfc/rfc7748), [X25519 στο IKEv2, RFC 8031](https://www.rfc-editor.org/rfc/rfc8031), [ChaCha20, RFC 8439](https://www.rfc-editor.org/rfc/rfc8439), [H.265](https://www.itu.int/rec/T-REC-H.265), [TUTK σε συσκευές πολλών κατασκευαστών](https://unit42.paloaltonetworks.com/iot-supply-chain-cve-2021-28372/), [go2rtc](https://github.com/AlexxIT/go2rtc).

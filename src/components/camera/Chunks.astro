@@ -1,0 +1,23 @@
+---
+import Drawing from './Drawing.astro';
+interface Props { lang: 'el' | 'en' }
+const t = {
+  el: { label: 'Segmentation και reassembly. Η κάμερα κόβει ένα καρέ των 59034 bytes σε 58 chunks με sequence number. Μπορούν να φτάσουν με άλλη σειρά, για παράδειγμα 1, 3, 2, 5, 4. Ο client τα ταξινομεί με το sequence number και τα ενώνει.',
+    caption: 'Ένα καρέ των 59.034 bytes μεταδίδεται σε 58 datagrams. Η σειρά αποκαθίσταται από τα sequence numbers.', rows: ['κάμερα: segmentation', 'UDP: η σειρά δεν είναι εγγυημένη', 'client: reassembly'] },
+  en: { label: 'Segmentation and reassembly. The camera cuts a frame of 59034 bytes into 58 chunks with a sequence number. They may arrive in another order, for example 1, 3, 2, 5, 4. The client sorts them by sequence number and joins them.',
+    caption: 'One frame of 59,034 bytes is sent in 58 datagrams. The sequence numbers restore the order.', rows: ['camera: segmentation', 'UDP: the order is not guaranteed', 'client: reassembly'] },
+}[Astro.props.lang];
+const rows = [[1, 2, 3, 4, 5], [1, 3, 2, 5, 4], [1, 2, 3, 4, 5]], last = 58;
+---
+<Drawing name="chunks" label={t.label} caption={t.caption} height={400}>
+  {rows.map((row, line) => (
+    <g transform={`translate(0 ${line * 130})`}>
+      <text class="small" x="22" y="40">{t.rows[line]}</text>
+      {line === 1
+        ? row.map((n, at) => <g transform={`translate(${24 + at * 104} ${58 + [0, 8, -4, 5, -2][at]})`}><rect class="piece who-camera" width="80" height="54" rx="5"/><text class="figure" x="40" y="37" text-anchor="middle">{n}</text></g>)
+        : row.map((n, at) => <g transform={`translate(${24 + at * (line ? 92 : 100)} 58)`}><rect class={`piece who-${line ? 'pi' : 'camera'}`} width="92" height="54" rx={line ? 0 : 5}/><text class="figure" x="46" y="37" text-anchor="middle">{n}</text></g>)}
+      <text class="figure" x={line === 1 ? 578 : line ? 524 : 560} y="92" text-anchor="middle">…</text>
+      <g transform={`translate(${line ? (line === 1 ? 612 : 558) : 600} 58)`}><rect class={`piece who-${line === 2 ? 'pi' : 'camera'}`} width="92" height="54" rx={line === 2 ? 0 : 5}/><text class="figure" x="46" y="37" text-anchor="middle">{last}</text></g>
+    </g>
+  ))}
+</Drawing>

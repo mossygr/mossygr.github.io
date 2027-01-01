@@ -39,7 +39,8 @@
 .callout-title { display: block; margin-bottom: 3px; font: 600 1.1rem/1.4 var(--display); }
 .prose blockquote :is(h2, h3, h4) { margin-top: 0; padding: 0; font-size: 1.15rem; }
 .prose blockquote :is(h2, h3, h4)::before, .prose blockquote h2::after { content: none; }
-.prose :not(pre) > code { padding: 0.13em 0.38em; border: 1px solid var(--line); border-radius: 3px; background: var(--sink); font: 500 0.875em/1.4 var(--mono); overflow-wrap: anywhere; }
+.prose :not(pre) > code { padding: 0.13em 0.38em; border: 1px solid var(--line); border-radius: 3px; background: var(--sink); font: 500 0.875em/1.4 var(--mono); overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.prose .whole { white-space: nowrap; }
 .prose a code { color: inherit; }
 .prose hr { height: 2px; border: 0; background: var(--line); }
 .prose details { padding: 14px 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); }

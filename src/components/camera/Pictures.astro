@@ -1,0 +1,19 @@
+---
+/** Pictures side by side, to compare them. */
+import TermBar from '../TermBar.astro';
+interface Props {
+  name: string;
+  caption: string;
+  items: { src: string; alt: string; text: string }[];
+}
+const { name, caption, items } = Astro.props;
+---
+<figure class="drawing">
+  <div class="drawing-frame">
+    <TermBar path={`~/${name}`}/>
+    <div class="pictures">
+      {items.map((item) => <p><img src={item.src} alt={item.alt} width="480" height="270" loading="lazy" decoding="async"/><span>{item.text}</span></p>)}
+    </div>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

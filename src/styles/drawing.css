@@ -1,0 +1,70 @@
+/* The drawings of a guide. src/components/camera/Drawing.astro says which colour belongs to whom. */
+.drawing-frame { overflow: hidden; border: 1px solid var(--line-2); border-radius: 7px; background: var(--sink); }
+.drawing-frame > svg { display: block; width: 100%; height: auto; }
+.drawing text { fill: var(--ink); font: 500 27px var(--body); }
+.drawing .small { fill: var(--ink-2); font-size: 25px; }
+.drawing .code { font-family: var(--mono); font-variant-ligatures: none; }
+.drawing .strong { font-weight: 650; }
+.drawing .figure { font: 600 30px var(--mono); }
+.drawing .on-key { fill: var(--on-section); }
+.drawing .byte-text { font: 500 24px var(--mono); }
+.drawing .field { fill: var(--ink-2); font-size: 22px; }
+.drawing .power { font-size: 19px; }
+.drawing .badge-number { fill: var(--bg); font: 700 23px var(--mono); }
+.who-camera { --who: var(--guide); }
+.who-pi { --who: var(--phosphor); }
+.who-cloud { --who: var(--lab); }
+.who-router { --who: var(--ink-2); }
+.keys { --who: var(--build); }
+.thing > * { fill: var(--raise); stroke: var(--who); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.thing > .dark { fill: var(--sink); }
+.thing > .full { fill: var(--who); }
+.thing > .line, .thing > .thin { fill: none; }
+.thing > .pins { fill: none; stroke-width: 4.5; stroke-dasharray: 0.1 6.3; }
+.lan { fill: color-mix(in srgb, var(--raise) 45%, transparent); stroke: var(--line-2); stroke-width: 2.5; }
+.band { fill: color-mix(in srgb, var(--raise) 45%, transparent); }
+.link { fill: none; stroke: var(--line-2); stroke-width: 3.5; }
+.link.radio { stroke-dasharray: 9 8; }
+.wire { fill: none; stroke: var(--who); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.wire.moving { stroke-dasharray: 0.1 14; stroke-width: 8; }
+.wire.keys { stroke-dasharray: 11 10; }
+.wire.silent { stroke: var(--line-2); stroke-dasharray: 0.1 14; }
+.rule { fill: none; stroke: var(--line); stroke-width: 2; }
+.badge { fill: var(--ink); }
+.byte { fill: var(--raise); stroke: var(--line); stroke-width: 1.5; }
+.byte-plain { stroke: var(--ink-2); }
+.byte-camera { fill: color-mix(in srgb, var(--guide) 26%, var(--sink)); stroke: var(--guide); }
+.byte-keys { fill: color-mix(in srgb, var(--build) 26%, var(--sink)); stroke: var(--build); }
+.byte-pi { fill: color-mix(in srgb, var(--phosphor) 22%, var(--sink)); stroke: var(--phosphor); }
+.number, .piece { fill: color-mix(in srgb, var(--who) 20%, var(--sink)); stroke: var(--who); stroke-width: 2.6; }
+.hidden-number { stroke-dasharray: 7 7; }
+.full-number { fill: var(--who); }
+/* One series: the I-frames stand out, the rest is context. */
+.grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.bar rect { fill: color-mix(in srgb, var(--ink-2) 72%, var(--sink)); }
+.bar .iframe { fill: #4aa3dc; }
+[data-theme='light'] .bar .iframe { fill: var(--guide); }
+.bar .hit { fill: transparent; }
+.bar:hover .hit { fill: color-mix(in srgb, var(--ink) 14%, transparent); }
+.bar .tip { opacity: 0; fill: var(--ink); white-space: pre; pointer-events: none; }
+.bar:hover .tip { opacity: 1; }
+.pictures { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; padding: 18px; }
+.pictures p { margin: 0; text-align: center; }
+.pictures span { display: block; margin-top: 8px; color: var(--ink-2); font-size: 16px; line-height: 1.35; }
+.prose .pictures img { width: 100%; max-height: none; border-radius: 4px; }
+@media (min-width: 720px) {
+  .drawing text { font-size: 22px; }
+  .drawing .small { font-size: 20px; }
+  .drawing .figure { font-size: 27px; }
+  .drawing .byte-text { font-size: 20px; }
+  .drawing .field { font-size: 18px; }
+  .drawing .power { font-size: 15px; }
+}
+@media (max-width: 599px) {
+  .pictures { gap: 8px; padding: 12px; }
+  .pictures span { font-size: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wire.moving { animation: flow 1.1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -28.2; } }
+}

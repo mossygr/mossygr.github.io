@@ -1,0 +1,35 @@
+---
+import Drawing from './Drawing.astro';
+import data from '../../data/camera/sizes.json';
+interface Props { lang: 'el' | 'en'; caption: string }
+const { lang, caption } = Astro.props;
+/** One run of `stream.py --list`: milliseconds, bytes, is it an I-frame? */
+const frames = data as [number, number, boolean][];
+const number = (value: number, digits: number) => value.toLocaleString(lang === 'el' ? 'el-GR' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const whole = frames.filter((frame) => frame[2]).map((frame) => frame[1]), rest = frames.filter((frame) => !frame[2]).map((frame) => frame[1]);
+const end = frames.at(-1)![0], kb = (size: number) => number(size / 1000, 0);
+const [iLow, iHigh, pLow, pHigh] = [Math.min(...whole), Math.max(...whole), Math.min(...rest), Math.max(...rest)].map(kb);
+const t = {
+  el: { label: `Το μέγεθος κάθε καρέ σε ${number(end / 1000, 1)} δευτερόλεπτα. ${whole.length} I-frames, από ${iLow} ως ${iHigh} KB, ένα κάθε 3 δευτερόλεπτα. Όλα τα P-frames από ${pLow} ως ${pHigh} KB.`,
+    rest: `P-frames: ${pLow} ως ${pHigh} KB`, seconds: 'δευτ.' },
+  en: { label: `The size of every frame in ${number(end / 1000, 1)} seconds. ${whole.length} I-frames, from ${iLow} to ${iHigh} KB, one every 3 seconds. All P-frames from ${pLow} to ${pHigh} KB.`,
+    rest: `P-frames: ${pLow} to ${pHigh} KB`, seconds: 's' },
+}[lang];
+const left = 78, bottom = 262, across = 622 / (end + 60), up = 196 / 143_500, step = 50 * across;
+---
+<Drawing name="sizes" label={t.label} caption={caption} height={320}>
+  {[0, 50, 100].map((level) => <><path class={level ? 'grid' : 'rule'} d={`M${left} ${bottom - level * 1000 * up}h626`}/><text class="small axis" x={left - 12} y={bottom - level * 1000 * up + 8} text-anchor="end">{level}</text></>)}
+  <text class="small axis" x={left - 12} y="52" text-anchor="end">KB</text>
+  {[0, 2, 4, 6].map((second) => <text class="small axis" x={left + second * 1000 * across + (second ? 0 : 4)} y={bottom + 32} text-anchor="middle">{second}</text>)}
+  <text class="small axis" x="704" y={bottom + 32} text-anchor="end">{`8 ${t.seconds}`}</text>
+  {frames.map(([when, size, key]) => {
+    const x = left + when * across, high = size * up;
+    return <g class="bar">
+      <rect class="hit" x={x} y="34" width={step} height={bottom - 34}/>
+      {key ? <path class="iframe" d={`M${x} ${bottom}V${bottom - high + 2}q0-2 2-2h1q2 0 2 2V${bottom}z`}/> : <rect x={x} y={bottom - high} width={step - 1.5} height={high}/>}
+      <text class="small tip" x="700" y="30" text-anchor="end">{`${number(when / 1000, 2)} ${t.seconds}  ${number(size / 1000, 1)} KB  ${key ? 'I' : 'P'}-frame`}</text>
+    </g>;
+  })}
+  {frames.filter((frame) => frame[2]).slice(0, 2).map(([when]) => <text class="small" x={left + when * across + 14} y="104">I-frame</text>)}
+  <text class="small" x={left + 1530 * across} y={bottom - 26} text-anchor="middle">{t.rest}</text>
+</Drawing>

@@ -1,0 +1,22 @@
+---
+import Drawing from './Drawing.astro';
+interface Props { lang: 'el' | 'en' }
+const t = {
+  el: { label: 'Το encapsulation από πάνω προς τα κάτω. Ένα καρέ H.265. Κρυπτογραφείται με ChaCha20 και μπροστά μπαίνει το nonce. Κόβεται σε chunks, το καθένα με TUTK header. Κάθε chunk μπαίνει σε ένα UDP datagram, αυτό σε IPv4 packet και αυτό σε Ethernet frame.',
+    caption: 'Η κάμερα προσθέτει headers από πάνω προς τα κάτω. Ο client τα αφαιρεί με την αντίστροφη σειρά.', frame: 'καρέ H.265, 59034 bytes', rest: 'ciphertext' },
+  en: { label: 'The encapsulation from top to bottom. One H.265 frame. It is encrypted with ChaCha20, with the nonce in front. It is cut into chunks, each with a TUTK header. Every chunk goes into one UDP datagram, that into an IPv4 packet and that into an Ethernet frame.',
+    caption: 'The camera adds headers from top to bottom. The client removes them in the opposite order.', frame: 'H.265 frame, 59034 bytes', rest: 'ciphertext' },
+}[Astro.props.lang];
+/** Each row: the boxes as [text, left edge, width, colour]. */
+const rows: [string, number, number, string][][] = [
+  [[t.frame, 224, 480, 'camera']],
+  [['nonce', 128, 92, 'keys'], [t.rest, 224, 480, 'keys']],
+  [['TUTK', 128, 92, 'pi'], ['chunk 1', 224, 116, 'keys'], ['TUTK', 352, 92, 'pi'], ['chunk 2', 448, 116, 'keys'], ['…', 576, 128, 'empty']],
+  [['UDP', 100, 72, 'plain'], ['TUTK', 176, 92, 'pi'], ['chunk 1', 272, 432, 'keys']],
+  [['IPv4', 72, 78, 'plain'], ['UDP', 154, 72, 'empty'], ['TUTK', 230, 92, 'empty'], ['chunk 1', 326, 378, 'empty']],
+  [['Ethernet', 16, 130, 'plain'], ['IPv4', 150, 78, 'empty'], ['UDP', 232, 72, 'empty'], ['TUTK', 308, 92, 'empty'], ['chunk 1', 404, 218, 'empty'], ['FCS', 626, 78, 'plain']],
+];
+---
+<Drawing name="encapsulation" label={t.label} caption={t.caption} height={466}>
+  {rows.map((row, line) => row.map(([words, x, width, who]) => <><rect class={`byte byte-${who}`} x={x} y={16 + line * 75} width={width} height="56" rx="5"/><text class="small" x={x + width / 2} y={52 + line * 75} text-anchor="middle">{words}</text></>))}
+</Drawing>
